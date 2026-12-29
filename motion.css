@@ -8,9 +8,6 @@ html{scroll-behavior:auto;scroll-padding-top:0;background:#0058a3}
 #navigation a:hover{background:var(--hot)}.logo:hover{color:#004786}.footlink:hover{color:var(--hot)}
 #menu{width:36px;position:relative;min-height:44px;background:none;padding:0}
 #menu:before,#menu:after{content:'';position:absolute;inset:50% 4px auto;background:var(--blue);height:2px;transition:.35s}
-#menu[aria-expanded=true]:before{transform:rotate(45deg)}#menu[aria-expanded=true]:after{transform:rotate(-45deg)}
-header:has(#menu[aria-expanded=true]) #navigation{position:absolute;inset:100% 0 auto;display:flex;flex-direction:column;align-items:flex-start;background:white;padding:4vh 6vw 9vh;gap:1.5vh;max-height:80svh;overflow:auto}
-header:has(#menu[aria-expanded=true]) #navigation a{font-size:min(9vw,12vh);font-weight:800;line-height:1.05}
 .rail{position:fixed;right:1.6vw;bottom:6vh;z-index:22;display:grid;gap:9px}
 .rail a{width:clamp(48px,4.7vw,62px);aspect-ratio:1;display:grid;place-items:center;border-radius:100%;background:var(--blue);color:var(--hot);box-shadow:0 0 12px #8885;font:800 16px var(--english);padding:0;min-height:0}
 .rail a:first-child{background:var(--hot);color:black;transform:rotate(-90deg);font-size:26px}.rail a:nth-child(2){background:white;color:var(--blue)}.rail a:last-child{background:var(--hot);color:var(--blue)}.rail a:hover{background:var(--hot);color:black}
@@ -87,7 +84,6 @@ footer{background:#0058a3;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font
 #menu{width:44px;border-radius:50%;background:var(--sky)}
 #menu:before,#menu:after{inset-inline:25%}
 #navigation a{font-size:clamp(14px,1.15vw,20px)}
-header:has(#menu[aria-expanded=true]) #navigation a{background:none;padding:0}
 .echo div{color:color-mix(in srgb,white calc(25% + var(--layer)*12.5%),var(--blue))}
 #words{background:var(--sky);color:var(--blue)}
 .word p{color:#192633}
@@ -106,4 +102,34 @@ header:has(#menu[aria-expanded=true]) #navigation a{background:none;padding:0}
 .rail a:hover{background:#004786;color:white}
 @media(max-width:760px){.logo img{width:34px;height:34px}}
 
-#menu[aria-expanded=false]:before{transform:translateY(-3px)}#menu[aria-expanded=false]:after{transform:translateY(3px)}
+.brand{white-space:nowrap}.brand i{display:inline-block;width:auto;height:auto;margin:0 0 0 .1em;background:#0058a3;color:#ffda00;font:inherit;padding:.09em .21em;border-radius:.24em;vertical-align:baseline}
+.footlogo .brand i{padding:0;margin:0}
+.word h2 span:first-child{color:var(--hot);-webkit-text-stroke:1px var(--blue)}
+#blocks,.landing #catalog,.landing #faq{background:var(--hot)}
+.flip b,.landing #faq summary,.landing #faq details{background:white}
+.flip strong{background:var(--blue);color:white}
+.landing #faq details{border:0;border-radius:16px;padding-inline:4%;margin-bottom:10px}
+#catalog .card{background:white;border-radius:20px;padding:16px}
+#pointer.over{color:#003e73}
+.poster img{filter:none}
+#reel a,#reel a:nth-child(even){transform:rotate(-1.5deg)}
+#reel a:nth-child(even){transform:rotate(1.5deg)}
+
+
+#navigation{display:flex;overflow:hidden;white-space:nowrap;max-width:65vw;transition:max-width .4s ease,opacity .32s,translate .4s}
+#navigation a{flex:none;color:#162c40;background:none;padding:0 .85em;transition:background .2s,color .2s}
+#navigation a:is(:hover,:focus-visible){background:var(--hot);color:var(--blue)}
+#navigation[inert]{max-width:0;opacity:0;translate:14px 0;pointer-events:none}
+#menu{background:var(--hot);flex:none}
+#menu[aria-expanded=false]:before{transform:translateY(-3px)}
+#menu[aria-expanded=false]:after{transform:translateY(3px)}
+@media(max-width:900px){
+#navigation,#navigation[inert]{position:fixed;inset:var(--bar) 0 0;max-width:none;flex-direction:column;align-items:center;justify-content:safe center;background:var(--blue);gap:2vh;padding:24px 0;overflow:auto;overscroll-behavior:contain;translate:0 0}
+#navigation[inert]{translate:0 -10%;visibility:hidden;transition:opacity .3s,translate .3s,visibility 0s .3s}
+#navigation a{font-size:clamp(22px,5.8vw,34px);color:white;min-height:52px}
+#navigation a:nth-child(even){color:var(--hot)}
+#navigation a:is(:hover,:focus-visible){color:var(--blue)}
+#menu[aria-expanded=true]:before{transform:rotate(45deg)}
+#menu[aria-expanded=true]:after{transform:rotate(-45deg)}
+}
+@media(prefers-reduced-motion:reduce){#navigation,#navigation[inert]{transition:none}}

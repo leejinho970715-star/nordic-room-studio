@@ -53,3 +53,4 @@ aside h3{margin:16px 0 10px}aside button{font-size:13px;padding:0 4px}
 #picker button{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:370px){#picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:510px) and (orientation:landscape){#picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.brand{white-space:nowrap}.brand i{display:inline-block;width:auto;height:auto;margin:0 0 0 .1em;background:#0058a3;color:#ffda00;font:inherit;padding:.09em .21em;border-radius:.24em;vertical-align:baseline}

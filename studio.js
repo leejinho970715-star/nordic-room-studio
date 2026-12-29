@@ -96,11 +96,8 @@ for(let pin of $('#pins').children){let m=models[+pin.dataset.n],p=m.position.cl
 }
 function resize(){let {width:w,height:h}=size();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);frame()}
 const dims=k=>catalog[k].slice(2).join(' × ')+' cm',name=k=>catalog[k][0]+' '+catalog[k][1],link=k=>'<a target="_blank" rel="noopener" href="'+urls[k]+'">'+name(k)+' ↗</a>'
-function capture(g,dist,center,wide=1.32){
-let cam=new T.OrthographicCamera(-dist*wide,dist*wide,dist,-dist,1,3000);cam.position.set(530,center+505,930);cam.lookAt(0,center,0);renderer.setSize(760,760/wide);renderer.render(g,cam);return canvas.toDataURL()}
-let thumb=catalog.map(([a,b,w,d,h],k)=>{let s=new T.Scene();s.add(model(k,false),new T.HemisphereLight(0xffffff,0xd6c7bb,1.9),light.clone());return capture(s,Math.max(w*.59+d*.16,h*.60+d*.35,d*.78),h/2)})
-let initial=state,shots=presets.map(list=>{state={w:440,d:360,list};build();return capture(scene,294,119,1.42)})
-state=initial;build()
+const preview=i=>'view'+i+'.webp',thumb=[1,2,3,8,6,7,5].map(preview),shots=[0,4,9].map(preview)
+build()
 if(!editor)$('#cards').innerHTML=catalog.map((v,k)=>'<article class="card"><img src="'+thumb[k]+'" alt="'+name(k)+'">'+link(k)+'<p>'+dims(k)+'</p><button data-add="'+k+'" aria-label="'+name(k)+' 추가">＋</button></article>').join('')
 if(editor)$('#picker').innerHTML=catalog.map((v,k)=>'<button data-add="'+k+'"><img alt="" src="'+thumb[k]+'">'+v[1]+' ＋</button>').join('')
 function notify(msg){$('#status').textContent=msg;clearTimeout(notify.t);notify.t=setTimeout(()=>$('#status').textContent='',2100)}
@@ -158,7 +155,7 @@ function show(i){if(view===i&&$('#shots img'))return;view=i;$('#shots').innerHTM
 show(0);[...$('#themes').children].forEach((b,i)=>b.onclick=()=>{if(!calm){let s=$('#ideas');scrollTo({top:s.offsetTop-78+(s.offsetHeight-innerHeight+78)*[.06,.5,.94][i],behavior:'instant'})}show(i)})
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-import('./motion.js?v=blue').then(({start})=>start({shots,thumb,catalog,show,calm}))
+import('./motion.js?v=5').then(({start})=>start({shots,thumb,catalog,show,calm}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){
@@ -174,4 +171,7 @@ window.addEventListener('storage',e=>{
  const next=JSON.parse(e.newValue)
  if(JSON.stringify(state)!==e.newValue){state=next;history=[];commit()}
 })
+
+
+
 
