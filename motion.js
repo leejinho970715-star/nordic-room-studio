@@ -27,7 +27,7 @@ const reset=()=>toggle(!mobile.matches)
 reset()
 mobile.addEventListener('change',reset)
 menu.onclick=()=>toggle(nav.inert)
-nav.onclick=()=>{if(mobile.matches)toggle(false)}
+document.querySelector(".rail").onclick=nav.onclick=()=>{if(mobile.matches)toggle(false)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.inert){toggle(false);menu.focus()}})
 if(!animate){document.body.classList.add('static');return}
 gs.registerPlugin(st)
@@ -72,9 +72,11 @@ gs.from('.flip',{y:100,opacity:0,duration:.85,stagger:.12,scrollTrigger:{trigger
 gs.from('.intro>*',{y:36,opacity:0,duration:.7,stagger:.08,scrollTrigger:{trigger:'#hero',start:'top 72%'}})
 gs.from('#stage',{scale:.78,opacity:0,scrollTrigger:{trigger:'#hero',start:'top 95%',end:'top 25%',scrub:.6}})
 gs.from('.card',{y:64,opacity:0,stagger:.08,scrollTrigger:{trigger:'#cards',start:'top 90%'}})
-st.create({trigger:'#ideas',start:'top 78px',end:'bottom bottom',onUpdate:s=>show(Math.min(2,Math.floor(s.progress*3)))})
+st.create({trigger:'#ideas',start:()=> 'top '+document.querySelector("header").offsetHeight,end:'bottom bottom',onUpdate:s=>show(Math.min(2,Math.floor(s.progress*3)))})
 all('details').forEach(d=>{d.ontoggle=()=>st.refresh();gs.from(d,{opacity:0,y:28,scrollTrigger:{trigger:d,start:'top 95%'}})})
 document.fonts.ready.then(()=>st.refresh())
 }
+
+
 
 
