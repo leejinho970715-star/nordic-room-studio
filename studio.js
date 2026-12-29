@@ -246,9 +246,32 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(!dr
 let {n,prev}=drag;drag=null;if(n<0)return
 if(state.list[n].join()===prev.join()){history.pop();if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(-1)}}
 if(!editor){
-$('#themes').innerHTML=['함께 쉬는 거실','집중하는 홈 오피스','책이 있는 라운지'].map((a,i)=>'<button>0'+(i+1)+'　'+a+'</button>').join('')
-function show(i){if(view===i&&$('#shots img'))return;view=i;$('#shots').innerHTML='<img alt="가구 배치 예시" src="'+shots[i]+'">';[...$('#themes').children].forEach((b,j)=>b.classList.toggle('on',j===i));if(tween)gsap.from('#shots img',{opacity:0,y:22,duration:.5})}
-show(0);[...$('#themes').children].forEach((b,i)=>b.onclick=()=>{if(!calm){let s=$('#ideas');scrollTo({top:s.offsetTop-78+(s.offsetHeight-innerHeight+78)*[.06,.5,.94][i],behavior:'instant'})}show(i)})
+const looks=[
+ ['거실','함께 쉬는 거실','소파 옆에 암체어를 두고 낮은 테이블을 가운데 놓았어요. 차 한 잔 나누기 좋은 거실이에요.',0],
+ ['홈 오피스','집중하는 홈 오피스','책상 옆에는 서랍을 두고, 큰 테이블은 따로 놓아 자료를 넓게 펼칠 수 있어요.',6],
+ ['라운지','책이 있는 라운지','창가에 소파를 두고 맞은편 벽을 책장으로 채워 작은 도서관을 만들었어요.',4]
+]
+$('#themes').innerHTML=looks.map(([tab])=>'<button>'+tab+'</button>').join('')
+function show(i){
+ if(view===i&&$('#shots img'))return
+ view=i
+ const [,title,copy,k]=looks[i],item=$('#look-item')
+ $('#ideas').dataset.look=i
+ $('#look-name').textContent=title
+ $('#look-note').textContent=copy
+ $('#look-number').textContent='0'+(i+1)+' / 03'
+ $('#shots').innerHTML='<img alt="'+title+' 가구 배치" src="'+shots[i]+'">'
+ item.href=urls[k]
+ item.innerHTML='<img src="'+thumb[k]+'" alt=""><span><b>'+catalog[k][0]+'</b>'+catalog[k][1]+'</span><i aria-hidden="true">↗</i>'
+ item.setAttribute('aria-label',name(k)+' IKEA 제품 보기 (새 탭)')
+ ;[...$('#themes').children].forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',String(j===i))})
+ if(tween)gsap.from('#shots img',{opacity:0,y:15,duration:.4})
+}
+show(0)
+;[...$('#themes').children].forEach((b,i)=>b.onclick=()=>{
+ if(!calm){const s=$('#ideas'),bar=$('header').offsetHeight;scrollTo({top:s.offsetTop-bar+(s.offsetHeight-innerHeight+bar)*[.06,.5,.94][i],behavior:'instant'})}
+ show(i)
+})
 $('#apply').onclick=()=>openEditor('layout='+view)
 
 import('./motion.js?v=9').then(({start})=>start({shots,thumb,catalog,show,calm}))
@@ -267,15 +290,4 @@ window.addEventListener('storage',e=>{
  const next=JSON.parse(e.newValue)
  if(JSON.stringify(state)!==e.newValue){state=next;history=[];commit()}
 })
-
-
-
-
-
-
-
-
-
-
-
 
