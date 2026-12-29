@@ -3,7 +3,7 @@ body{--ink:#111;--paper:#fff;--soft:#f2f2f2}
 .landing .logo,#close,.family>a{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;color:black;background:white}
 .landing .logo img,#close img,.family>a img{width:clamp(60px,6vw,88px);height:auto;flex:none}
 .family>a{border-radius:14px;padding:12px 18px}
-.studio-name,#close .studio-name,#close:hover .studio-name{font:500 clamp(16px,1.35vw,22px)/1.15 'Pretendard Variable',Arial,sans-serif;letter-spacing:-.025em;color:#000;background:none;min-height:0;padding:0;margin:0;white-space:nowrap}
+.studio-name,#close .studio-name,#close:hover .studio-name{font:600 clamp(16px,1.35vw,22px)/1.15 'Pretendard Variable',Arial,sans-serif;letter-spacing:-.025em;color:#000;background:none;min-height:0;padding:0;margin:0;white-space:nowrap}
 #close .go-home,#navigation a,.intro .under,.tools button:nth-child(n+3),#themes button,#filters button,#undo,#placed a,#chosen a,.family summary,.card a{background:var(--soft);color:var(--ink)}
 .landing #apply,.landing .intro .under,.tools button,.card button,#prev,#next,#themes button.on,.rail a.begin,.landing .mobile-edit,#chosen #rotate,#placed button,#filters button[aria-pressed=true],#close:hover .go-home{background:var(--ink);color:white}
 .tools button:nth-child(n+3),.rail a:nth-child(2),#chosen a,.family summary{background:white;color:#111}
@@ -38,3 +38,4 @@ body{--ink:#111;--paper:#fff;--soft:#f2f2f2}
 #close .go-home{padding-inline:4px}
 .editing header{padding-inline:6px}
 }
+
