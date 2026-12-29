@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room Studio | IKEA 가구로 꾸미는 나의 방</title>
+<meta name="description" content="이케아 가구 7종을 내 방 크기에 맞춰 3D로 배치하고 제품 정보를 확인해 보세요.">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<body><header><a href="#home" class="logo"><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#0058a3"/><path fill="#ffdb00" d="M7 16 20 6l13 10v17H7Z"/><path fill="#0058a3" d="M12 20h16v6H12zm-2 4h20v5H10z"/></svg>Room Studio</a>
+<nav><a href="#catalog">가구 둘러보기</a><a href="#ideas">공간 아이디어</a><a href="#faq">이용 안내</a></nav>
+<a class="shop" href="https://www.ikea.com/kr/ko/campaigns/?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=kr_activateikealed_local_fy27_AODecPmax&amp;utm_content=google_pmax_cpc_18_non_dec&amp;gad_source=1&amp;gad_campaignid=24575040207&amp;gbraid=0AAAAACN9gs4q7B-xMHfRUCQkJQxryEDBA&amp;gclid=Cj0KCQiArsjZBhCbARIsAIeuNokemIiNNn78j9FdvoXJIEdY5dtL3tQU7SFXTQh6pKP-mSn3r3vovbUaAgtBEALw_wcB" target="_blank" rel="noopener">IKEA 코리아 ↗</a><button class="black begin">방 꾸미기 <span>→</span></button></header>
+<main id="home"><section id="hero"><div class="intro"><small><i></i>IKEA 가구 시뮬레이터</small><h1>우리 집에<br><em>딱 맞을까?</em></h1><p>소파부터 작은 테이블까지, IKEA 가구를<br>우리 집 크기에 맞춰 미리 놓아보세요.</p><button class="blue begin">3D로 방 꾸미기 <span>→</span></button><a class="under" href="#catalog">가구 먼저 보기 ↓</a></div>
+<div id="stage"><div id="world"></div><div id="pins"></div><div class="tools"><button id="turn" title="시점 회전">↻ <b>회전</b></button><button id="topview">평면도</button><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button></div><div id="caption">가구를 끌어서 옮겨보세요</div><div id="status" role="status"></div></div>
+<aside><div class="row"><h2>내 방 꾸미기</h2><button id="close">완료 ✓</button></div><div class="dimensions"><label>가로 <input id="width" type="number" min="250" max="750" step="5" value="440"> cm</label><label>세로 <input id="depth" type="number" min="250" max="750" step="5" value="360"> cm</label></div>
+<div id="chosen"></div><div class="row"><button id="undo">↶ 되돌리기</button><button id="clear">비우기</button><button id="save">이미지 저장</button></div><h3>가구 추가</h3><div id="picker"></div><h3>배치한 가구</h3><div id="placed"></div></aside>
+</section>
+<section class="wrap" id="catalog"><div class="row"><h2>가구 둘러보기</h2><div class="row"><button id="prev" aria-label="이전 제품">←</button><button id="next" aria-label="다음 제품">→</button></div></div><div id="cards"></div></section>
+<div class="stripe"><div>MAKE ROOM　✳　MY IKEA ROOM　✳　MAKE ROOM　✳　MY IKEA ROOM　✳</div></div>
+<section id="ideas"><div class="sticky"><div><small>공간 아이디어</small><h2>같은 방,<br>다른 하루.</h2><div id="themes"></div><button id="apply" class="blue">이 배치로 시작하기 <span>→</span></button></div><div id="shots"></div></div></section>
+<section class="wrap" id="faq"><h2>시작 전에 궁금한 점</h2>
+<details><summary>우리 집 크기로 바꿀 수 있나요?</summary>방 꾸미기에서 가로와 세로를 각각 250~750cm로 설정하세요. 가구를 끌어서 옮기고 선택한 가구를 90도씩 돌릴 수 있어요. 빈 공간을 끌면 시점이 바뀝니다.</details>
+<details><summary>제품이 실제 가구와 똑같나요?</summary>제품 페이지의 외곽 치수에 맞춘 단순화 모델입니다. 쿠션, 식물, 러그 등은 연출용 소품입니다. 색상과 세부 형태, 출입문과 서랍 여유 공간은 구매 전에 직접 확인하세요.</details>
+<details><summary>배치를 저장하거나 구매하려면요?</summary>배치는 현재 브라우저에 자동 저장됩니다. 이미지 저장으로 배치를 내려받을 수 있어요. 제품명 옆 화살표를 누르면 IKEA 코리아에서 가격과 재고를 확인할 수 있습니다.</details></section>
+</main><footer><strong>Room Studio</strong><p>IKEA 제품을 활용한 비공식 포트폴리오입니다. IKEA와 제휴한 서비스가 아닙니다.</p><a id="out" target="_blank" rel="noopener">IKEA 코리아 바로가기 ↗</a></footer>
+<script type="module" src="studio.js"></script></body></html>
