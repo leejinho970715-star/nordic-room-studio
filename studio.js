@@ -1,4 +1,4 @@
-import * as T from './three.js'
+import * as T from './three.js?v=r160-full'
 const $=s=>document.querySelector(s),G=()=>new T.Group(), urls=["https://www.ikea.com/kr/ko/p/klippan-2-seat-sofa-vissle-grey-s49010615/","https://www.ikea.com/kr/ko/p/poaeng-armchair-black-grann-black-s29625219/","https://www.ikea.com/kr/ko/p/lack-coffee-table-white-70449906/","https://www.ikea.com/kr/ko/p/lack-side-table-white-10449909/","https://www.ikea.com/kr/ko/p/billy-bookcase-white-00522047/","https://www.ikea.com/kr/ko/p/kallax-shelving-unit-white-70351886/","https://www.ikea.com/kr/ko/p/micke-desk-black-brown-00354275/"]
 const catalog=[['KLIPPAN','클리판 2인용소파',180,88,66],['POÄNG','포엥 암체어',68,82,100],['LACK','라크 커피테이블',90,55,45],['LACK','라크 보조테이블',55,55,45],['BILLY','빌리 책장',80,28,202],['KALLAX','칼락스 선반유닛',76.5,39,76.5],['MICKE','미케 책상',105,50,75]]
 const presets=[[[0,36,-116,0],[2,40,2,0],[4,-159,-159,0],[1,-153,62,1],[5,176,-53,3]],[[6,-178,20,1],[4,-129,-159,0],[5,48,-156,0],[1,130,21,3],[3,45,60,0]],[[0,-165,20,1],[3,-170,-114,0],[4,160,-159,0],[5,65,-153,0],[2,-44,24,1]]]
