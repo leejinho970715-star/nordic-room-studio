@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const gs=window.gsap,st=window.ScrollTrigger,animate=gs&&st&&!calm
 const colors=['#e6f4ff','#ffda00','#c3e5fb','#fff2bc','#f5f5f5','#a4dcff','#ffe875','#e6f4ff','#ffe991','#dcefff']
 const products=thumb.map((src,i)=>({src,title:catalog[i][0],kind:catalog[i][1],url:'editor.html?add='+i}))
-const rooms=shots.map((src,i)=>({src,title:['Living room','Home office','Lounge'][i],kind:['함께 쉬는 거실','창가의 홈 오피스','책이 있는 라운지'][i],url:'editor.html?layout='+i}))
+const rooms=shots.map((src,i)=>({src,title:['Living room','Home office','Lounge'][i],kind:['함께 쉬는 거실','집중하는 홈 오피스','책이 있는 라운지'][i],url:'editor.html?layout='+i}))
 const list=[rooms[0],products[0],products[1],products[2],rooms[1],products[6],products[4],products[5],products[3],rooms[2]]
 const poster=(p,i,tag)=>{let el=document.createElement(tag);el.className='poster';el.style.setProperty('--base',colors[i]);let img=new Image();img.src=p.src;img.alt=p.kind;el.append(img);if(tag==='a'){el.href=p.url;el.target='_blank';el.rel='noopener';el.setAttribute('aria-label',p.kind+' 편집기에서 보기')}return el}
 list.forEach((p,i)=>$('#reel').append(poster(p,i,'a')))
@@ -32,7 +32,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.inert){toggle(
 if(!animate){document.body.classList.add('static');return}
 gs.registerPlugin(st)
 if(window.Lenis){
-const lenis=new Lenis({lerp:.115,smoothWheel:true,anchors:true,prevent:el=>el.id==='cards'})
+const lenis=new Lenis({lerp:.115,smoothWheel:true,anchors:true})
 lenis.on('scroll',st.update);gs.ticker.add(t=>lenis.raf(t*1000))
 }
 const intro=gs.timeline()
@@ -76,6 +76,8 @@ st.create({trigger:'#ideas',start:()=> 'top '+document.querySelector("header").o
 all('details').forEach(d=>{d.ontoggle=()=>st.refresh();gs.from(d,{opacity:0,y:28,scrollTrigger:{trigger:d,start:'top 95%'}})})
 document.fonts.ready.then(()=>st.refresh())
 }
+
+
 
 
 

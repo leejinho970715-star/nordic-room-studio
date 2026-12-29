@@ -29,7 +29,7 @@ B(white,0,88,-1,w,h,d-2);for(let s of [-1,1]){B(white,s*19.75,90,26.5,39,172,2);
 legs(pine,67,3);for(let y of [10,46,66])B(pine,0,y,0,40,2,40)
 B(pine,0,54,0,36,14,38);B(0x96643b,0,60,19,9,2,1)
 }}
-const presets=[[[0,36,-116,0],[2,40,2,0],[4,-159,-159,0],[1,-153,62,1],[5,176,-53,3]],[[6,-178,20,1],[4,-129,-159,0],[5,48,-156,0],[1,130,21,3],[3,45,60,0]],[[0,-165,20,1],[3,-170,-114,0],[4,160,-159,0],[5,65,-153,0],[2,-44,24,1]]]
+const presets=[[[0,36,-116,0],[2,40,2,0],[4,-159,-159,0],[1,-153,62,1],[5,176,-53,3]],[[6,-48,-141,0],[10,37,-140,0],[4,117,-157,0],[1,-48,-52,0],[12,-145,-130,0],[5,-184,56,1],[9,88,95,0],[8,100,23,0]],[[0,-165,20,1],[3,-170,-114,0],[4,160,-159,0],[5,65,-153,0],[2,-44,24,1]]]
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const canvas=renderer.domElement;$('#world').append(canvas);const editor=document.body.classList.contains('editing')
@@ -85,25 +85,34 @@ box(g,ink,-50,2,0,3,4,46)
 if(decor){box(g,0xa1a2a4,-10,76,1,38,2,25);box(g,ink,-10,88,-11,38,24,2);box(g,blue,-10,88,-9,36,21,1);plant(g,34,75,-4,.42)}}
 return g}
 
-let state={w:440,d:360,list:structuredClone(presets[0])}
+let state={w:440,d:360,layout:0,list:structuredClone(presets[0])}
 try{let saved=JSON.parse(localStorage.nordicRoom);if(saved?.list&&saved.w)state=saved}catch{}
 const render=()=>renderer.render(scene,camera)
 function build(){
 scene.remove(room);room=G();scene.add(room)
 let {w,d}=state,x=w/2,z=d/2
+const office=state.layout===1, lounge=state.layout===2
+const planks=office?[0xb18b70,0xbfa084,0xad866d,0xc09b7a]:lounge?[0xcd9f6a,0xc49361,0xc6905c,0xdca775]:[0xe2ba8c,0xdeb484,0xeac699,0xe6bf90]
 box(room,0xb58b63,0,-8,0,w+13,14,d+13)
-for(let i=0;i<24;i++)box(room,[0xe2ba8c,0xdeb484,0xeac699,0xe6bf90][i%4],0,-1.2,(i+.5)*d/24-z,w,2.4,d/24-.4)
-box(room,0xf7f3e8,0,123,-z-4,w+14,246,8)
-box(room,0xadc7d9,-x-4,123,0,8,246,d)
+for(let i=0;i<24;i++)box(room,planks[i%4],0,-1.2,(i+.5)*d/24-z,w,2.4,d/24-.4)
+box(room,office?0x37645e:lounge?0xbc704e:0xf7f3e8,0,123,-z-4,w+14,246,8)
+box(room,office?0xdde6d5:lounge?0xffe4c1:0xadc7d9,-x-4,123,0,8,246,d)
 box(room,white,0,5,-z,w,10,3);box(room,white,-x,5,0,3,10,d)
 let f=Math.min(d*.53,182);box(room,white,-x+1,143,0,6,152,f+10);box(room,0xb6e3fb,-x+5,143,0,2,142,f)
 for(let i of [-1,0,1])box(room,white,-x+8,143,i*f/2,5,146,5)
 box(room,white,-x+8,147,0,5,5,f);box(room,white,-x+9,69,0,18,6,f+14)
+if(office){
+for(let j=0;j<7;j++)box(room,wood,-x+9,218-j*9,0,5,5,f+8)
+box(room,wood,-46,169,-z+7,142,73,5)
+for(let i=0;i<3;i++){box(room,i===1?gold:white,-88+i*39,164+i%2*8,-z+10,30,36,1);box(room,ink,-88+i*39,179+i%2*8,-z+11,6,3,1)}
+for(let j of [-1,1])box(room,0x214d49,-48,1,-40+j*46,120,1,2)
+}else{
 for(let i of [-1,1])for(let j=0;j<5;j++)cyl(room,j%2?0xf5eadd:0xfffcf1,-x+12+j%2*3,129,i*(f/2+j*5-7),4,195)
 for(let j of [-1,1]){
 let u=j*36;box(room,wood,u,155,-z+3,58,78,4);box(room,white,u,155,-z+6,53,73,2);box(room,j<0?blue:0xd15b32,u,147,-z+8,40,41,1);orb(room,j<0?gold:0xffc7a5,u,169,-z+9,17,17,1)}
-let carpet=Math.min(w*.56,255);box(room,0xe7d9bd,5,.6,16,carpet,1,165)
+let carpet=Math.min(w*.56,255);box(room,lounge?0xf0c89c:0xe7d9bd,5,.6,16,carpet,1,165)
 for(let j of [-1,1])for(let q of [0,5,9])box(room,blue,5,1.2,16+j*(76-q),carpet,.3,q?1.4:4)
+ }
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-65&&v-b<70-z}))plant(room,x-39,0,-z+37,1.45)
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-48&&v+b>z-63})){let lx=x-27,lz=z-42;cyl(room,ink,lx,2,lz,17,4);cyl(room,ink,lx,74,lz,1.6,144);cyl(room,0xffd363,lx,150,lz,16,28,24)}
 models=state.list.map(([k,a,b,r],i)=>{let m=model(k);room.add(m);m.position.set(a,1,b);m.rotation.y=r*Math.PI/2;m.traverse(o=>o.userData.index=i);return m})}
@@ -125,7 +134,7 @@ for(let pin of $('#pins').children){let m=models[+pin.dataset.n],p=m.position.cl
 }
 function resize(){let {width:w,height:h}=size();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);frame()}
 const dims=k=>catalog[k].slice(2).join(' × ')+' cm',name=k=>catalog[k][0]+' '+catalog[k][1],link=k=>'<a target="_blank" rel="noopener" href="'+urls[k]+'">'+name(k)+' ↗</a>'
-const preview=i=>'view'+i+'.webp',thumb=[1,2,3,8,6,7,5,10,11,12,13,14,15,16,17].map(preview),shots=[0,4,9].map(preview)
+const preview=i=>'view'+i+'.webp',thumb=[1,2,3,8,6,7,5,10,11,12,13,14,15,16,17].map(preview),shots=[preview(0),"office.webp","lounge.webp"]
 build()
 if(!editor)$('#cards').innerHTML=catalog.map((v,k)=>'<article class="card"><img src="'+thumb[k]+'" alt="'+name(k)+'">'+link(k)+'<p>'+dims(k)+'</p><button data-add="'+k+'" aria-label="'+name(k)+' 추가">＋</button></article>').join('')
 if(editor){
@@ -177,7 +186,53 @@ $('#save').onclick=()=>{select(-1);let a=document.createElement('a');a.href=canv
 $('#turn').onclick=()=>{angle+=Math.PI/2;frame()}
 $('#topview').onclick=()=>{top=!top;$('#topview').textContent=top?'3D 보기':'평면도';frame()}
 for(let [id,step] of [['plus',.12],['minus',-.12]])$('#'+id).onclick=()=>{zoom=T.MathUtils.clamp(zoom+step,.65,2);frame()}
-if(!editor)for(let [id,s] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>$('#cards').scrollBy({left:s*($('.card').offsetWidth+18),behavior:calm?'instant':'smooth'})
+if(!editor){
+const track=$('#cards'),prev=$('#prev'),next=$('#next')
+let target=null,held=null,blockClick=false,timer,acc=0,last=0,previous=0
+const limit=()=>Math.max(0,track.scrollWidth-track.clientWidth)
+const step=()=>track.children[1].offsetLeft-track.children[0].offsetLeft
+function sync(){
+ prev.disabled=track.scrollLeft<1
+ next.disabled=track.scrollLeft>=limit()-3
+ clearTimeout(timer);timer=setTimeout(()=>target=null,180)
+}
+function move(dir){
+ const start=target??track.scrollLeft,span=step()
+ target=Math.min(limit(),Math.max(0,(dir>0?Math.floor((start+1)/span)+1:Math.ceil((start-1)/span)-1)*span))
+ track.scrollTo({left:target,behavior:calm?'instant':'smooth'})
+}
+prev.onclick=()=>move(-1);next.onclick=()=>move(1)
+track.addEventListener('scroll',sync);new ResizeObserver(sync).observe(track)
+track.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}
+$('#catalog').addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+ const bounds=track.getBoundingClientRect();if(bounds.top>innerHeight*.55||bounds.bottom<innerHeight*.4)return
+ const dir=Math.sign(e.deltaY),pos=track.scrollLeft
+ if((dir<0&&pos<3)||(dir>0&&pos>=limit()-3))return
+ e.preventDefault();e.stopPropagation()
+ const t=performance.now()
+ if(t-previous>160||Math.sign(acc)!==dir)acc=0
+ previous=t;acc+=e.deltaY*(e.deltaMode?40:1)
+ if(Math.abs(acc)>=24&&t-last>115){move(dir);last=t;acc=0}
+},{passive:false})
+track.onpointerdown=e=>{
+ if(e.pointerType!=='mouse'||e.button||e.target.closest('button'))return
+ blockClick=false;held={x:e.clientX,start:track.scrollLeft}
+}
+track.ondragstart=e=>e.preventDefault()
+track.onpointermove=e=>{
+ if(!held)return
+ if(!e.buttons){held=null;return}
+ const dx=e.clientX-held.x
+ if(!blockClick&&Math.abs(dx)<5)return
+ track.setPointerCapture(e.pointerId);blockClick=true;track.classList.add('dragging')
+ track.scrollLeft=held.start-dx
+}
+track.onpointerup=track.onpointercancel=()=>{
+ held=null;track.classList.remove('dragging');setTimeout(()=>blockClick=false,0)
+}
+track.addEventListener('click',e=>{if(blockClick){e.preventDefault();e.stopPropagation()}},true)
+}
 
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
 function point(e){let r=stage.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height},camera);return ray.ray.intersectPlane(floor,new T.Vector3())}
@@ -191,18 +246,18 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(!dr
 let {n,prev}=drag;drag=null;if(n<0)return
 if(state.list[n].join()===prev.join()){history.pop();if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(-1)}}
 if(!editor){
-$('#themes').innerHTML=['함께 쉬는 거실','창가의 홈 오피스','책이 있는 라운지'].map((a,i)=>'<button>0'+(i+1)+'　'+a+'</button>').join('')
+$('#themes').innerHTML=['함께 쉬는 거실','집중하는 홈 오피스','책이 있는 라운지'].map((a,i)=>'<button>0'+(i+1)+'　'+a+'</button>').join('')
 function show(i){if(view===i&&$('#shots img'))return;view=i;$('#shots').innerHTML='<img alt="가구 배치 예시" src="'+shots[i]+'">';[...$('#themes').children].forEach((b,j)=>b.classList.toggle('on',j===i));if(tween)gsap.from('#shots img',{opacity:0,y:22,duration:.5})}
 show(0);[...$('#themes').children].forEach((b,i)=>b.onclick=()=>{if(!calm){let s=$('#ideas');scrollTo({top:s.offsetTop-78+(s.offsetHeight-innerHeight+78)*[.06,.5,.94][i],behavior:'instant'})}show(i)})
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-import('./motion.js?v=7').then(({start})=>start({shots,thumb,catalog,show,calm}))
+import('./motion.js?v=9').then(({start})=>start({shots,thumb,catalog,show,calm}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){
  const params=new URLSearchParams(location.search)
  const validParam=(key,n)=>params.has(key)&&/^\d+$/.test(params.get(key))&&+params.get(key)<n
- if(validParam('layout',3)){before();state={w:440,d:360,list:structuredClone(presets[+params.get('layout')])};commit()}
+ if(validParam('layout',3)){before();state={w:440,d:360,layout:+params.get('layout'),list:structuredClone(presets[+params.get('layout')])};commit()}
  else if(validParam('add',catalog.length))add(+params.get('add'))
  else if(validParam('select',models.length))select(+params.get('select'))
  if(location.search)window.history.replaceState(null,'',location.pathname)
@@ -212,6 +267,11 @@ window.addEventListener('storage',e=>{
  const next=JSON.parse(e.newValue)
  if(JSON.stringify(state)!==e.newValue){state=next;history=[];commit()}
 })
+
+
+
+
+
 
 
 

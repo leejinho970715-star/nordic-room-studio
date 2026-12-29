@@ -157,8 +157,8 @@ footer{background:#0058a3;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font
 
 /* Room previews on the rotating faces */
 .flip{--scene:url(view0.webp)}
-.flip:nth-child(2){--scene:url(view4.webp)}
-.flip:nth-child(3){--scene:url(view9.webp)}
+.flip:nth-child(2){--scene:url(office.webp)}
+.flip:nth-child(3){--scene:url(lounge.webp)}
 .flip:nth-child(4){--scene:url(view10.webp)}
 .flip strong{background-color:#0058a3;background-image:linear-gradient(100deg,#0058a350,#003f79ad 50%,#0058a345),var(--scene);background-position:center;background-size:cover,92% auto;background-repeat:no-repeat;text-shadow:0 2px 9px #003766;border:0;white-space:nowrap}
 .flip:nth-child(n+3) strong{background-position:center,94% 50%;background-size:cover,auto 88%;justify-content:start;padding-left:6vw}
@@ -268,4 +268,13 @@ footer{background:#0058a3;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font
 .landing .tools{bottom:2px}
 .landing .intro .under{margin:4px 0}
 }
+
+
+
+#cards{cursor:grab;user-select:none;overscroll-behavior-x:contain;scrollbar-color:var(--blue) #ffeb84}
+#cards.dragging{scroll-snap-type:none;cursor:grabbing}
+#cards.dragging *{cursor:grabbing}
+#cards:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#cards img{-webkit-user-drag:none}
+#prev:disabled,#next:disabled{opacity:.45;cursor:default}
 
