@@ -160,8 +160,8 @@ footer{background:#0058a3;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font
 .flip:nth-child(2){--scene:url(view4.webp)}
 .flip:nth-child(3){--scene:url(view9.webp)}
 .flip:nth-child(4){--scene:url(view10.webp)}
-.flip strong{background-color:#0058a3;background-image:linear-gradient(100deg,#0058a350,#003f79ad 50%,#0058a345),var(--scene);background-position:center;background-size:cover,auto 102%;background-repeat:no-repeat;text-shadow:0 2px 9px #003766;border:0;white-space:nowrap}
-.flip:nth-child(n+3) strong{background-position:center,90% 50%;background-size:cover,auto 125%;justify-content:start;padding-left:6vw}
+.flip strong{background-color:#0058a3;background-image:linear-gradient(100deg,#0058a350,#003f79ad 50%,#0058a345),var(--scene);background-position:center;background-size:cover,92% auto;background-repeat:no-repeat;text-shadow:0 2px 9px #003766;border:0;white-space:nowrap}
+.flip:nth-child(n+3) strong{background-position:center,94% 50%;background-size:cover,auto 88%;justify-content:start;padding-left:6vw}
 .landing button,.landing :is(.under,.begin,.action,.card a,#out){white-space:nowrap}
 #catalog .card{min-width:0;flex:0 0 max(256px,calc(25% - 14px))}
 #catalog .card a{font-size:14px;padding-inline:10px;max-width:100%}
@@ -268,3 +268,4 @@ footer{background:#0058a3;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font
 .landing .tools{bottom:2px}
 .landing .intro .under{margin:4px 0}
 }
+
