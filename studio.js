@@ -158,15 +158,7 @@ function show(i){if(view===i&&$('#shots img'))return;view=i;$('#shots').innerHTM
 show(0);[...$('#themes').children].forEach((b,i)=>b.onclick=()=>{if(!calm){let s=$('#ideas');scrollTo({top:s.offsetTop-78+(s.offsetHeight-innerHeight+78)*[.06,.5,.94][i],behavior:'instant'})}show(i)})
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-if(tween){gsap.from('.intro>*',{opacity:0,y:28,duration:.72,stagger:.09,ease:'power3.out'})
-gsap.from('#world',{opacity:0,scale:.91,duration:1.05,ease:'power3.out'})
-if(window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger)
-gsap.to('.stripe div',{x:()=>innerWidth-$('.stripe div').scrollWidth,scrollTrigger:{trigger:'.stripe',start:'top bottom',end:'bottom top',scrub:.6,invalidateOnRefresh:true}})
-gsap.from('.card',{opacity:0,y:36,stagger:.07,duration:.6,scrollTrigger:{trigger:'#cards',start:'top 95%'}})
-ScrollTrigger.create({trigger:'#ideas',start:'top 78px',end:'bottom bottom',onUpdate:s=>show(Math.min(2,Math.floor(s.progress*3)))})}}
-else if(!calm)addEventListener('scroll',()=>{let r=$('#ideas').getBoundingClientRect();if(r.top<80&&r.bottom>innerHeight)show(Math.min(2,Math.floor((78-r.top)/(r.height-innerHeight+78)*3)))})
-
-
+import('./motion.js').then(({start})=>start({shots,thumb,catalog,show,calm}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){
