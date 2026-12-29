@@ -1,7 +1,7 @@
 export function start({shots,thumb,catalog,show,calm}){
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const gs=window.gsap,st=window.ScrollTrigger,animate=gs&&st&&!calm
-const colors=['#79adf5','#f1c858','#ff8067','#b49aed','#74bca5','#ffb174','#92bfdb','#d9cbbb','#bdd9eb','#eabf9e']
+const colors=['#e6f4ff','#ffda00','#c3e5fb','#fff2bc','#f5f5f5','#a4dcff','#ffe875','#e6f4ff','#ffe991','#dcefff']
 const products=thumb.map((src,i)=>({src,title:catalog[i][0],kind:catalog[i][1],url:'editor.html?add='+i}))
 const rooms=shots.map((src,i)=>({src,title:['Living room','Home office','Lounge'][i],kind:['함께 쉬는 거실','창가의 홈 오피스','책이 있는 라운지'][i],url:'editor.html?layout='+i}))
 const list=[rooms[0],products[0],products[1],products[2],rooms[1],products[6],products[4],products[5],products[3],rooms[2]]
@@ -67,3 +67,4 @@ st.create({trigger:'#ideas',start:'top 78px',end:'bottom bottom',onUpdate:s=>sho
 all('details').forEach(d=>{d.ontoggle=()=>st.refresh();gs.from(d,{opacity:0,y:28,scrollTrigger:{trigger:d,start:'top 95%'}})})
 document.fonts.ready.then(()=>st.refresh())
 }
+

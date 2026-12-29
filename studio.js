@@ -158,7 +158,7 @@ function show(i){if(view===i&&$('#shots img'))return;view=i;$('#shots').innerHTM
 show(0);[...$('#themes').children].forEach((b,i)=>b.onclick=()=>{if(!calm){let s=$('#ideas');scrollTo({top:s.offsetTop-78+(s.offsetHeight-innerHeight+78)*[.06,.5,.94][i],behavior:'instant'})}show(i)})
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-import('./motion.js').then(({start})=>start({shots,thumb,catalog,show,calm}))
+import('./motion.js?v=blue').then(({start})=>start({shots,thumb,catalog,show,calm}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){
@@ -174,3 +174,4 @@ window.addEventListener('storage',e=>{
  const next=JSON.parse(e.newValue)
  if(JSON.stringify(state)!==e.newValue){state=next;history=[];commit()}
 })
+

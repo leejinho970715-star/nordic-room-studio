@@ -1,24 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap');
-html{scroll-behavior:auto;scroll-padding-top:0;background:#010101}
-.landing{--hot:#ff5635;--bar:clamp(72px,8vw,100px);background:#010101;color:#fff;--english:Montserrat,'Arial Black',Arial,sans-serif}
-.landing header{position:fixed;width:100%;background:#010101;height:var(--bar);padding:0 2.5%;border:0;gap:2.3vw;z-index:24}
+html{scroll-behavior:auto;scroll-padding-top:0;background:#0058a3}
+.landing{--blue:#0058a3;--hot:#ffda00;--sky:#e6f4ff;--bar:clamp(72px,8vw,100px);background:#0058a3;color:#fff;--english:Montserrat,'Arial Black',Arial,sans-serif}
+.landing header{position:fixed;width:100%;background:white;color:var(--blue);height:var(--bar);padding:0 2.5%;border:0;gap:2.3vw;z-index:24}
 .logo,.footlogo{font:900 clamp(20px,2.1vw,36px)/1 Arial;letter-spacing:-.05em;margin-right:auto}
-#navigation{display:flex;gap:2.35vw;margin:0}
-#navigation a{background:none;color:white;padding:0;min-height:44px;font:500 clamp(16px,1.45vw,24px) var(--english);letter-spacing:-.04em}
-#navigation a:hover,.logo:hover,.footlink:hover{color:var(--hot)}
+#navigation{display:flex;gap:.65vw;margin:0}
+#navigation a{background:#f2f6fa;color:var(--blue);border-radius:40px;padding:0 1.2em;min-height:44px;font:700 clamp(16px,1.45vw,24px) var(--english);letter-spacing:-.04em}
+#navigation a:hover{background:var(--hot)}.logo:hover{color:#004786}.footlink:hover{color:var(--hot)}
 #menu{width:36px;position:relative;min-height:44px;background:none;padding:0}
-#menu:before,#menu:after{content:'';position:absolute;inset:50% 4px auto;background:white;height:2px;transition:.35s}
+#menu:before,#menu:after{content:'';position:absolute;inset:50% 4px auto;background:var(--blue);height:2px;transition:.35s}
 #menu[aria-expanded=true]:before{transform:rotate(45deg)}#menu[aria-expanded=true]:after{transform:rotate(-45deg)}
-header:has(#menu[aria-expanded=true]) #navigation{position:absolute;inset:100% 0 auto;display:flex;flex-direction:column;align-items:flex-start;background:#010101;padding:4vh 6vw 9vh;gap:1.5vh;max-height:80svh;overflow:auto}
+header:has(#menu[aria-expanded=true]) #navigation{position:absolute;inset:100% 0 auto;display:flex;flex-direction:column;align-items:flex-start;background:white;padding:4vh 6vw 9vh;gap:1.5vh;max-height:80svh;overflow:auto}
 header:has(#menu[aria-expanded=true]) #navigation a{font-size:min(9vw,12vh);font-weight:800;line-height:1.05}
 .rail{position:fixed;right:1.6vw;bottom:6vh;z-index:22;display:grid;gap:9px}
-.rail a{width:clamp(48px,4.7vw,62px);aspect-ratio:1;display:grid;place-items:center;border-radius:100%;background:#040404;color:var(--hot);box-shadow:0 0 12px #8885;font:800 16px var(--english);padding:0;min-height:0}
-.rail a:first-child{background:var(--hot);color:black;transform:rotate(-90deg);font-size:26px}.rail a:nth-child(2){background:white}.rail a:hover{background:var(--hot);color:black}
+.rail a{width:clamp(48px,4.7vw,62px);aspect-ratio:1;display:grid;place-items:center;border-radius:100%;background:var(--blue);color:var(--hot);box-shadow:0 0 12px #8885;font:800 16px var(--english);padding:0;min-height:0}
+.rail a:first-child{background:var(--hot);color:black;transform:rotate(-90deg);font-size:26px}.rail a:nth-child(2){background:white;color:var(--blue)}.rail a:last-child{background:var(--hot);color:var(--blue)}.rail a:hover{background:var(--hot);color:black}
 .opening{margin-top:var(--bar);height:calc(100svh - var(--bar));position:relative;isolation:isolate;overflow:hidden;margin-bottom:6vw}
 .opening svg{width:100%;height:100%;display:block;overflow:visible;font:800 108px var(--english);letter-spacing:-.025em;fill:currentColor}
 .echo{--step:min(1.23vw,2.4svh);position:absolute;left:0;right:0;height:calc(6 * var(--step) + min(8vw,13svh));pointer-events:none}
 .echo.above{top:.5vw}.echo.below{bottom:.6vw}
-.echo div{background:#010101;position:absolute;inset-inline:0;height:min(8vw,13svh);top:calc(var(--layer)*var(--step));transform:scale(calc(1 - var(--layer)*.048));transform-origin:top center}
+.echo div{background:#0058a3;position:absolute;inset-inline:0;height:min(8vw,13svh);top:calc(var(--layer)*var(--step));transform:scale(calc(1 - var(--layer)*.048));transform-origin:top center}
 .below div{top:auto;bottom:calc(var(--layer)*var(--step));transform-origin:bottom center}
 .opening h1{width:78vw;height:min(10.5vw,16svh);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--hot);margin:0}
 .opening h1 svg{font-weight:800;letter-spacing:-.055em}
@@ -51,17 +51,17 @@ header:has(#menu[aria-expanded=true]) #navigation a{font-size:min(9vw,12vh);font
 .flip strong{background:var(--hot);font:800 3vw 'Pretendard Variable';transform:rotateY(90deg) translateZ(var(--size))}
 .flip:is(:hover,:focus-visible) div{transform:translateZ(calc(-1 * var(--size))) rotateY(-90deg)}
 .flip:nth-child(n+3) strong{transform:rotateX(90deg) translateZ(var(--size))}.flip:nth-child(n+3):is(:hover,:focus-visible) div{transform:translateZ(calc(-1 * var(--size))) rotateX(-90deg)}
-.landing #hero{background:#010101;position:relative;min-height:100svh}
-.intro h2{font-size:6.3vw;line-height:1.05;margin:24px 0}.intro p{color:#eee}.intro small,.intro em{color:var(--hot)}i{background:var(--hot)}#particles{position:absolute;inset:0;pointer-events:none}
+.landing #hero{background:#0058a3;position:relative;min-height:100svh}
+.intro h2{font-size:6.3vw;line-height:1.05;margin:24px 0}.intro p{color:#fff}.intro small,.intro em{color:var(--hot)}i{background:var(--hot)}#particles{position:absolute;inset:0;pointer-events:none}
 #particles b{position:absolute;background:var(--hot);border-radius:50%;animation:drift 6s ease-in-out infinite alternate}
 @keyframes drift{to{translate:15px -55px}}
-#caption{color:white}.tools{right:12%}.tools button,.card button,#prev,#next{background:#191919;color:white}.tools button:hover,.card button:hover,#prev:hover,#next:hover{background:var(--hot);color:black}#pins button{background:#0a0a0ac9}
+#caption{color:white}.tools{right:12%}.tools button,.card button,#prev,#next{background:var(--blue);color:white}.tools button:hover,.card button:hover,#prev:hover,#next:hover{background:var(--hot);color:black}#pins button{background:#003e73ed}
 .landing #catalog,.landing #faq{margin:0;max-width:none;padding:10vw 8vw 7vw 5vw}
 #cards{margin-top:4vw}.card a,.landing #faq summary{background:#f1f1f1;color:#111}
 .landing #faq h2{margin-bottom:55px}.landing #faq summary{border-radius:0;background:white;justify-content:space-between;font-size:clamp(18px,2vw,39px);padding:28px 0}.landing #faq details{border-top:1px solid #888}
-.sticky{background:#fff!important;border-top:1px solid #ddd}.sticky small{color:var(--hot)}
-#themes button{color:black;background:#f0f0f0}#themes button.on,.action:hover,.landing .blue:hover{background:#111;color:white}
-footer{background:#010101;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font-size:8.6vw;padding:4vw 0}.footlogo{font-size:12vw;width:100%;text-align:center;border-top:1px solid #333;padding-top:5vw}
+.sticky{background:#fff!important;border-top:1px solid #ddd}.sticky small{color:var(--blue)}
+#themes button{color:black;background:#f0f0f0}#themes button.on,.action:hover,.landing .blue:hover{background:#004786;color:white}
+footer{background:#0058a3;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font-size:8.6vw;padding:4vw 0}.footlogo{font-size:12vw;width:100%;text-align:center;border-top:1px solid #ffffff55;padding-top:5vw}
 #pointer{pointer-events:none;position:fixed;z-index:40;top:0;left:0;translate:-50% -50%;border-radius:50%;width:30px;height:30px;border:1px solid var(--hot);transition:width .28s,height .28s,background .28s;display:grid;place-items:center;font:800 19px var(--english);opacity:0;color:white}
 #pointer.over{width:150px;height:150px;background:var(--hot)}
 @media(pointer:coarse){#pointer{display:none}.landing canvas{touch-action:pan-y}}
@@ -80,4 +80,30 @@ footer{background:#010101;gap:30px;padding:8vw 6vw 4vw}.footlink{width:100%;font
 #reel{transform:none;top:calc(50% - 13.2vw)}.poster{height:26.4vw}
 @media(max-width:760px){#reel{top:calc(50% - 22.8vw)}.poster{height:45.6vw}}
 .static #reel{top:auto}
-@media(max-width:760px){.legend{top:calc(50% + 23vw);background:#010101;padding:10px 0 12px;width:76%;z-index:2}}
+@media(max-width:760px){.legend{top:calc(50% + 23vw);background:#0058a3;padding:10px 0 12px;width:76%;z-index:2}}
+
+
+.landing header{box-shadow:0 1px 0 #0058a317}
+#menu{width:44px;border-radius:50%;background:var(--sky)}
+#menu:before,#menu:after{inset-inline:25%}
+#navigation a{font-size:clamp(14px,1.15vw,20px)}
+header:has(#menu[aria-expanded=true]) #navigation a{background:none;padding:0}
+.echo div{color:color-mix(in srgb,white calc(25% + var(--layer)*12.5%),var(--blue))}
+#words{background:var(--sky);color:var(--blue)}
+.word p{color:#192633}
+#blocks{color:var(--blue);background:white}
+.flip b{background:var(--sky);border:0}
+.flip small{color:var(--blue)}
+.flip strong{border:0;color:#111}
+.landing #hero{background:#f1f8ff;color:#111}
+.intro p,#caption{color:#354557}
+.intro small,.intro em,.landing #catalog h2,.sticky h2,.landing #faq h2{color:var(--blue)}
+#particles b:nth-child(even){background:#a4dcff}
+#particles{opacity:.6}
+.intro .under,.landing #apply,#themes button.on{background:var(--blue);color:white}
+.intro .under:hover,.landing #apply:hover{background:#004786}
+.rail a{box-shadow:0 3px 14px #00294d30}
+.rail a:hover{background:#004786;color:white}
+@media(max-width:760px){.logo img{width:34px;height:34px}}
+
+#menu[aria-expanded=false]:before{transform:translateY(-3px)}#menu[aria-expanded=false]:after{transform:translateY(3px)}
