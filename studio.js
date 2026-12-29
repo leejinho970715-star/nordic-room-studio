@@ -4,7 +4,7 @@ const catalog=[['KLIPPAN','클리판 2인용소파',180,88,66],['POÄNG','포엥
 const presets=[[[0,36,-116,0],[2,40,2,0],[4,-159,-159,0],[1,-153,62,1],[5,176,-53,3]],[[6,-178,20,1],[4,-129,-159,0],[5,48,-156,0],[1,130,21,3],[3,45,60,0]],[[0,-165,20,1],[3,-170,-114,0],[4,160,-159,0],[5,65,-153,0],[2,-44,24,1]]]
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
-const canvas=renderer.domElement;$('#world').append(canvas);$('#out').href=$('.shop').href
+const canvas=renderer.domElement;$('#world').append(canvas);const editor=document.body.classList.contains('editing')
 const light=new T.DirectionalLight(0xfff4de,2.15);light.position.set(180,550,330);light.castShadow=true
 Object.assign(light.shadow.camera,{left:-590,right:590,bottom:-590,top:590,near:1,far:1600});light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.65;light.shadow.bias=-.00012
 scene.add(new T.HemisphereLight(0xffffff,0xf6e7df,1.95),light)
@@ -101,15 +101,17 @@ let cam=new T.OrthographicCamera(-dist*wide,dist*wide,dist,-dist,1,3000);cam.pos
 let thumb=catalog.map(([a,b,w,d,h],k)=>{let s=new T.Scene();s.add(model(k,false),new T.HemisphereLight(0xffffff,0xd6c7bb,1.9),light.clone());return capture(s,Math.max(w*.59+d*.16,h*.60+d*.35,d*.78),h/2)})
 let initial=state,shots=presets.map(list=>{state={w:440,d:360,list};build();return capture(scene,294,119,1.42)})
 state=initial;build()
-$('#cards').innerHTML=catalog.map((v,k)=>'<article class="card"><img src="'+thumb[k]+'" alt="'+name(k)+'">'+link(k)+'<p>'+dims(k)+'</p><button data-add="'+k+'" aria-label="'+name(k)+' 추가">＋</button></article>').join('')
-$('#picker').innerHTML=catalog.map((v,k)=>'<button data-add="'+k+'"><img alt="" src="'+thumb[k]+'">'+v[1]+' ＋</button>').join('')
+if(!editor)$('#cards').innerHTML=catalog.map((v,k)=>'<article class="card"><img src="'+thumb[k]+'" alt="'+name(k)+'">'+link(k)+'<p>'+dims(k)+'</p><button data-add="'+k+'" aria-label="'+name(k)+' 추가">＋</button></article>').join('')
+if(editor)$('#picker').innerHTML=catalog.map((v,k)=>'<button data-add="'+k+'"><img alt="" src="'+thumb[k]+'">'+v[1]+' ＋</button>').join('')
 function notify(msg){$('#status').textContent=msg;clearTimeout(notify.t);notify.t=setTimeout(()=>$('#status').textContent='',2100)}
 function sync(){
+if(editor){
 let item=state.list[selected]
 $('#chosen').innerHTML=item?link(item[0])+'<br>'+dims(item[0])+'<br><button id="rotate">90° 회전</button><button id="remove">삭제</button>':'가구를 선택해 옮기거나 회전해 보세요.'
 $('#placed').innerHTML=state.list.map(([k],n)=>'<div class="row"><button data-n="'+n+'">'+name(k)+'</button><a href="'+urls[k]+'" target="_blank" rel="noopener">제품 보기 ↗</a></div>').join('')
+}
 $('#pins').innerHTML=state.list.map(([k],n)=>'<button data-n="'+n+'" aria-label="'+name(k)+' 선택">+</button>').join('')
-$('#width').value=state.w;$('#depth').value=state.d;$('#undo').disabled=!history.length
+if(editor){$('#width').value=state.w;$('#depth').value=state.d;$('#undo').disabled=!history.length}
 try{localStorage.nordicRoom=JSON.stringify(state)}catch{}
 frame()}
 let outline
@@ -118,25 +120,26 @@ function commit(n=-1){build();select(n)}
 function before(){history.push(structuredClone(state));if(history.length>40)history.shift()}
 function rect([k,x,z,r]){let a=catalog[k];return [x,z,a[2+r%2]/2,a[3-r%2]/2]}
 function valid(list){return list.every((it,i)=>{let [x,z,a,b]=rect(it);return Math.abs(x)+a<=state.w/2&&Math.abs(z)+b<=state.d/2&&list.slice(0,i).every(other=>{let [u,v,c,d]=rect(other);return Math.abs(x-u)>=a+c||Math.abs(z-v)>=b+d})})}
-function edit(){document.body.classList.add('editing');resize()}
-function add(k){edit();let best,score=Infinity;for(let x=-state.w/2+catalog[k][2]/2;x<=state.w/2-catalog[k][2]/2;x+=10)for(let z=-state.d/2+catalog[k][3]/2;z<=state.d/2-catalog[k][3]/2;z+=10){let a=[k,x,z,0];if(x*x+z*z<score&&valid([...state.list,a])){score=x*x+z*z;best=a}}
+function openEditor(query){window.open('editor.html?'+query,'_blank','noopener')}
+function add(k){if(!editor)return openEditor('add='+k);let best,score=Infinity;for(let x=-state.w/2+catalog[k][2]/2;x<=state.w/2-catalog[k][2]/2;x+=10)for(let z=-state.d/2+catalog[k][3]/2;z<=state.d/2-catalog[k][3]/2;z+=10){let a=[k,x,z,0];if(x*x+z*z<score&&valid([...state.list,a])){score=x*x+z*z;best=a}}
 if(!best)return notify('배치할 공간이 부족해요');before();state.list.push(best);commit(state.list.length-1)}
 function check(n){if(!valid(state.list)){state=history.pop();notify('가구가 겹치거나 벽을 벗어났어요')}commit(n)}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return
-if(b.matches('.begin'))edit()
+
 if(b.dataset.add!=null)add(+b.dataset.add)
-if(b.dataset.n!=null){edit();select(+b.dataset.n)}
+if(b.dataset.n!=null){if(editor)select(+b.dataset.n);else openEditor('select='+b.dataset.n)}
 if(b.id==='rotate'){before();state.list[selected][3]=(state.list[selected][3]+1)%4;check(selected)}
 if(b.id==='remove'){before();state.list.splice(selected,1);commit()}})
-$('#close').onclick=()=>{document.body.classList.remove('editing');select(-1);resize()}
+if(editor){
 $('#clear').onclick=()=>{before();state.list=[];commit()}
 $('#undo').onclick=()=>{if(history.length){state=history.pop();commit()}}
 for(let [id,key] of [['width','w'],['depth','d']])$('#'+id).onchange=e=>{before();state[key]=T.MathUtils.clamp(Math.round(+e.target.value),250,750);for(let item of state.list){const [x,z,a,b]=rect(item);item[1]=T.MathUtils.clamp(x,a-state.w/2,state.w/2-a);item[2]=T.MathUtils.clamp(z,b-state.d/2,state.d/2-b)}check(-1)}
 $('#save').onclick=()=>{select(-1);let a=document.createElement('a');a.href=canvas.toDataURL();a.download='room-studio.png';a.click()}
+}
 $('#turn').onclick=()=>{angle+=Math.PI/2;frame()}
 $('#topview').onclick=()=>{top=!top;$('#topview').textContent=top?'3D 보기':'평면도';frame()}
 for(let [id,step] of [['plus',.12],['minus',-.12]])$('#'+id).onclick=()=>{zoom=T.MathUtils.clamp(zoom+step,.65,2);frame()}
-for(let [id,s] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>$('#cards').scrollBy({left:s*($('.card').offsetWidth+18),behavior:calm?'instant':'smooth'})
+if(!editor)for(let [id,s] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>$('#cards').scrollBy({left:s*($('.card').offsetWidth+18),behavior:calm?'instant':'smooth'})
 
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
 function point(e){let r=stage.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height},camera);return ray.ray.intersectPlane(floor,new T.Vector3())}
@@ -148,12 +151,13 @@ if(n<0){angle=drag.a+(e.clientX-drag.x)*.009;frame();return}
 let d=point(e).sub(start),item=state.list[n],m=models[n];item[1]=Math.round(prev[1]+d.x);item[2]=Math.round(prev[2]+d.z);m.position.set(item[1],1,item[2]);outline.update();outline.material.color.setHex(valid(state.list)?0x0058a3:0xd52818);frame()}
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(!drag||drag.id!==e.pointerId)return
 let {n,prev}=drag;drag=null;if(n<0)return
-if(state.list[n].join()===prev.join()){history.pop();edit();select(n)}else{check(-1)}}
+if(state.list[n].join()===prev.join()){history.pop();if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(-1)}}
+if(!editor){
 $('#themes').innerHTML=['함께 쉬는 거실','창가의 홈 오피스','책이 있는 라운지'].map((a,i)=>'<button>0'+(i+1)+'　'+a+'</button>').join('')
 function show(i){if(view===i&&$('#shots img'))return;view=i;$('#shots').innerHTML='<img alt="가구 배치 예시" src="'+shots[i]+'">';[...$('#themes').children].forEach((b,j)=>b.classList.toggle('on',j===i));if(tween)gsap.from('#shots img',{opacity:0,y:22,duration:.5})}
 show(0);[...$('#themes').children].forEach((b,i)=>b.onclick=()=>{if(!calm){let s=$('#ideas');scrollTo({top:s.offsetTop-78+(s.offsetHeight-innerHeight+78)*[.06,.5,.94][i],behavior:'instant'})}show(i)})
-$('#apply').onclick=()=>{before();state={w:440,d:360,list:structuredClone(presets[view])};angle=.64;top=false;zoom=1;$('#topview').textContent='평면도';edit();commit()}
-new ResizeObserver(resize).observe(stage);resize();sync()
+$('#apply').onclick=()=>openEditor('layout='+view)
+
 if(tween){gsap.from('.intro>*',{opacity:0,y:28,duration:.72,stagger:.09,ease:'power3.out'})
 gsap.from('#world',{opacity:0,scale:.91,duration:1.05,ease:'power3.out'})
 if(window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger)
@@ -162,3 +166,19 @@ gsap.from('.card',{opacity:0,y:36,stagger:.07,duration:.6,scrollTrigger:{trigger
 ScrollTrigger.create({trigger:'#ideas',start:'top 78px',end:'bottom bottom',onUpdate:s=>show(Math.min(2,Math.floor(s.progress*3)))})}}
 else if(!calm)addEventListener('scroll',()=>{let r=$('#ideas').getBoundingClientRect();if(r.top<80&&r.bottom>innerHeight)show(Math.min(2,Math.floor((78-r.top)/(r.height-innerHeight+78)*3)))})
 
+
+}
+new ResizeObserver(resize).observe(stage);resize();sync()
+if(editor){
+ const params=new URLSearchParams(location.search)
+ const validParam=(key,n)=>params.has(key)&&/^\d+$/.test(params.get(key))&&+params.get(key)<n
+ if(validParam('layout',3)){before();state={w:440,d:360,list:structuredClone(presets[+params.get('layout')])};commit()}
+ else if(validParam('add',catalog.length))add(+params.get('add'))
+ else if(validParam('select',models.length))select(+params.get('select'))
+ if(location.search)window.history.replaceState(null,'',location.pathname)
+}
+window.addEventListener('storage',e=>{
+ if(e.key!=='nordicRoom'||!e.newValue||drag)return
+ const next=JSON.parse(e.newValue)
+ if(JSON.stringify(state)!==e.newValue){state=next;history=[];commit()}
+})

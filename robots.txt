@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nordic-room-studio.vercel.app/sitemap-index.xml
