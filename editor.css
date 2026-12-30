@@ -101,3 +101,22 @@ aside h3{margin:16px 0 10px}aside button{font-size:13px;padding:0 4px}
 #floor-size #area-empty{margin-top:8px;background:var(--ikea-yellow);color:var(--ikea-ink)}
 .editing .dimensions label{min-width:0;white-space:nowrap}
 .editing aside input::-webkit-inner-spin-button{appearance:none}
+#openings{margin:12px 0;border:1px solid #ddd;border-radius:16px;padding:0 12px;color:var(--ikea-ink);background:white;font-size:14px}
+#openings summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:750;list-style:none}
+#openings summary::-webkit-details-marker{display:none}
+#openings summary:after{content:"＋";margin-left:auto;font-size:18px}
+#openings[open] summary:after{content:"−"}
+#opening-count{font-size:12px;margin-left:10px;color:var(--ikea-blue)}
+#openings [hidden]{display:none!important}
+#openings .opening-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#openings label{display:block;min-width:0;font-size:13px;font-weight:650}
+#openings :is(input,select){width:100%;min-width:0;margin-top:4px;padding:6px;border-radius:10px;background:var(--ikea-neutral);color:inherit;font-size:16px;font-weight:600;border:0;height:42px}
+#openings select{font-size:14px;font-weight:600}
+#openings input[type=range]{display:block;accent-color:var(--ikea-blue);cursor:pointer;padding:0;min-height:30px;height:30px;margin:0}
+#openings button{min-height:42px;font-size:13px;border-radius:22px;background:var(--ikea-blue);color:white}
+#openings :is(#new-door,#new-window){background:var(--ikea-yellow);color:var(--ikea-ink)}
+#openings #delete-opening{background:var(--ikea-neutral);color:var(--ikea-ink)}
+#openings button:hover{background:var(--ikea-ink);color:white}
+#openings p{font-size:12px;line-height:1.5;margin:4px 0 10px;word-break:keep-all}
+#wall-message,#wall-angle-value{color:var(--ikea-blue);font-weight:700}
+#wall-message:empty{display:none}

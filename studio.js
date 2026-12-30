@@ -89,6 +89,189 @@ return g}
 let state={w:440,d:360,layout:0,list:structuredClone(presets[0])}
 try{let saved=JSON.parse(localStorage.nordicRoom);if(saved?.list&&saved.w)state=saved}catch{}
 const render=()=>renderer.render(scene,camera)
+// All dimensions are in cm. Local +x points right when facing the wall from inside.
+function wallLength(s,i){return i%2?s.d:s.w}
+function fixtures(s){
+ if(s.openings)return s.openings
+ const width=Math.round(Math.min(s.d*.53,182)+10)
+ return [{type:'window',wall:3,width,height:152,sill:67,offset:Math.floor((s.d-width)/2)}]
+}
+function wallError(list,s){
+ for(const o of list){
+  if(![o.offset,o.width,o.height,o.sill].every(Number.isFinite))return '치수를 숫자로 입력하세요.'
+  const len=wallLength(s,o.wall)
+  if(o.width<30||o.height<30||o.sill<0||o.height+o.sill>246)return '너비와 높이는 최소 30cm이며 윗부분은 벽 높이 246cm 이내여야 해요.'
+  if(o.offset<0||o.offset+o.width>len+.0001)return '벽 길이 '+len.toFixed(1)+'cm 안에 들어오도록 위치나 너비를 조절하세요.'
+  if(list.some(b=>b!==o&&b.wall===o.wall&&b.offset<o.offset+o.width+2&&o.offset<b.offset+b.width+2))return '같은 벽의 문과 창문 사이를 2cm 이상 띄워 주세요.'
+ }
+ return ''
+}
+function buildWalls(parent,s){
+ const parts=[]
+ parent.userData.walls=parts;parent.userData.openings=s.openings
+ const paint=s.layout===1?[0x37645e,0xdde6d5]:s.layout===2?[0xbc704e,0xffe4c1]:[0xf7f3e8,0xadc7d9]
+ for(let i=0;i<4;i++){
+  const base=G(),wall=G(),plan=G(),length=wallLength(s,i)
+  base.rotation.y=-i*Math.PI/2
+  base.position.set([0,s.w/2,0,-s.w/2][i],0,[-s.d/2,0,s.d/2,0][i])
+  parent.add(base);base.add(wall,plan);parts.push({wall,plan})
+  const segment=(a,b,low,high)=>{
+   if(b<=a||high<=low)return
+   box(wall,paint[i%2],(a+b)/2,(low+high)/2,-4,b-a,high-low,8)
+   if(!low)box(wall,white,(a+b)/2,5,0,b-a,10,2)
+  }
+  let left=-length/2
+  for(const o of s.openings.filter(v=>v.wall===i).sort((a,b)=>a.offset-b.offset)){
+   const start=o.offset-length/2,end=start+o.width,c=(start+end)/2,h=o.height,w=o.width,y=o.sill
+   segment(left,start,0,246);segment(start,end,0,y);segment(start,end,y+h,246)
+   left=end
+   const trim=o.type==="door"?wood:white
+   for(const x of [start+2,end-2])box(wall,trim,x,y+h/2,-3,4,h,12)
+   box(wall,trim,c,y+h-2,-3,w,4,12)
+   if(o.type==='window'){
+    box(wall,0xb6e3fb,c,y+h/2,-4,w-8,h-8,3)
+    box(wall,white,c,y+h/2,-1,4,h-5,6)
+    box(wall,white,c,y+2,0,w,4,16)
+    box(plan,0x0058a3,c,253,-4,w-4,2,9)
+    box(plan,white,c,255,-4,w-8,1,4)
+   }else{
+    const sign=o.right?-1:1,hinge=o.right?end-4:start+4,r=w-8,dir=o.out?-1:1
+    const pivot=G();pivot.position.set(hinge,0,o.out?-8:0)
+    pivot.rotation.y=-sign*dir*o.angle*Math.PI/180;wall.add(pivot)
+    box(pivot,wood,sign*r/2,h/2,0,r,h-5,3.5)
+    box(pivot,white,sign*r/2,h*.67,0,r-12,h*.48,4)
+    for(const side of [-1,1])orb(pivot,ink,sign*(r-8),h*.48,side*4,7,7,7)
+    // Show the door leaf and its full swing above furniture in plan view.
+    box(plan,white,c,253,-4,w-6,2,10)
+    const leaf=G();leaf.position.copy(pivot.position);leaf.rotation.y=pivot.rotation.y;plan.add(leaf)
+    box(leaf,0x0058a3,sign*r/2,256,0,r,2,5)
+    for(let k=0;k<=22;k++){
+     const t=k*Math.PI/44
+     box(plan,0x0058a3,hinge+sign*r*Math.cos(t),254,pivot.position.z+dir*r*Math.sin(t),2,2,2)
+    }
+    box(plan,0xffda00,hinge,258,pivot.position.z,8,2,8)
+   }
+  }
+  segment(left,length/2,0,246)
+ }
+}
+function faceWall(o){
+ const side=o.offset+o.width/2>=wallLength(state,o.wall)/2?1:-1
+ angle=-o.wall*Math.PI/2+(o.type==='door'?side*.74:.35)
+ zoom=1
+}
+function wallNotice(o){
+ if(!o||o.type!=='door')return ''
+ const hinge=o.offset-wallLength(state,o.wall)/2+(o.right?o.width-4:4)
+ const blocked=state.list.some(it=>{
+  const [x,z,a,b]=rect(it),i=o.wall
+  const along=[x,z,-x,-z][i],away=[z,-x,-z,x][i]+wallLength(state,i+1)/2
+  return away-(i%2?a:b)<25&&Math.abs(along-hinge-(o.right?-1:1)*(o.width-8)/2)<(o.width-8)/2+(i%2?b:a)
+ })
+ if(blocked)return '문 앞에 가구가 있어요. 평면도에서 출입 공간을 확인하세요.'
+ if(o.out)return ''
+ const hit=state.list.some(it=>{
+  const [x,z,a,b]=rect(it),i=o.wall
+  const along=([x,z,-x,-z][i]-hinge)*(o.right?-1:1),away=[z,-x,-z,x][i]+wallLength(state,i+1)/2
+  const u=i%2?b:a,v=i%2?a:b
+  return along+u>0&&Math.hypot(Math.max(0,along-u),Math.max(0,away-v))<o.width-8
+ })
+ return hit?'문을 끝까지 열면 가구에 닿을 수 있어요. 평면도에서 점선을 확인하세요.':''
+}
+function initOpenings(){
+ const panel=$('#openings'),form=$('#opening-fields'),picker=$('#opening-select'),msg=$('#wall-message')
+ const field=k=>$('#wall-'+k)
+ let current=0
+ const get=()=>fixtures(state)[current]
+ const title=o=>o.type==='door'?'방문':'창문'
+ function refresh(){
+  const items=fixtures(state)
+  current=Math.max(0,Math.min(current,items.length-1))
+  $('#opening-count').textContent=items.length+'개'
+  picker.replaceChildren(...items.map((o,i)=>new Option((i+1)+'. '+title(o)+' · '+field('side').options[o.wall].text,i)))
+  picker.selectedIndex=current
+  const o=get()
+  form.hidden=$('#opening-list').hidden=!o
+  msg.textContent=wallNotice(o)
+  if(!o)return
+  field('side').selectedIndex=o.wall
+  for(const key of ['width','height','sill','offset'])field(key).value=o[key]
+  $('#door-settings').hidden=o.type!=='door'
+  $('#window-sill').hidden=o.type==='door'
+  field('hinge').selectedIndex=o.right?1:0
+  field('swing').selectedIndex=o.out?1:0
+  field('angle').value=o.angle??0
+  updateLimits()
+ }
+ function updateLimits(){
+  const len=wallLength(state,field('side').selectedIndex)
+  field('slide').max=Math.max(0,Math.floor(len-field('width').valueAsNumber)||0)
+  field('slide').value=field('offset').value
+  field('angle-value').textContent=field('angle').value+'°'
+  field('hint').textContent='벽 길이 '+(+len.toFixed(1))+'cm · 방 안에서 벽을 볼 때 왼쪽 기준'
+ }
+ function addOpening(type){
+  const list=structuredClone(fixtures(state)),door=type==='door'
+  for(const wall of (door?[0,1,2,3]:[3,0,1,2])){
+   const len=wallLength(state,wall),width=door?90:Math.min(140,Math.floor(len*.7))
+   const o={type,wall,width,height:door?210:120,sill:door?0:85,offset:0}
+   if(door)Object.assign(o,{angle:75,right:false,out:false})
+   const offsets=[Math.round((len-width)/2),0,Math.floor(len-width),...list.filter(b=>b.wall===wall).map(b=>b.offset+b.width+2)]
+   const candidates=[]
+   for(const offset of offsets){
+    o.offset=offset
+    if(!wallError([...list,o],state))candidates.push({...o})
+   }
+   const chosen=candidates.find(v=>!wallNotice(v))||candidates[0]
+   if(!chosen)continue
+   before();current=list.length;state.openings=[...list,chosen];faceWall(chosen);commit();return
+  }
+  msg.textContent='추가할 벽 공간이 부족해요. 다른 문이나 창문의 크기를 줄여 주세요.'
+ }
+ $('#new-door').onclick=()=>addOpening('door')
+ $('#new-window').onclick=()=>addOpening('window')
+ picker.onchange=()=>{current=picker.selectedIndex;faceWall(get());refresh();frame()}
+ $('#delete-opening').onclick=()=>{
+  before();state.openings=structuredClone(fixtures(state));state.openings.splice(current,1)
+  if(state.openings.length)faceWall(state.openings[Math.min(current,state.openings.length-1)])
+  commit()
+ }
+ function read(){
+  const o={...get(),wall:field('side').selectedIndex}
+  for(const key of ['width','height','sill','offset'])o[key]=field(key).valueAsNumber
+  if(o.type==='door')Object.assign(o,{right:!!field('hinge').selectedIndex,out:!!field('swing').selectedIndex,angle:field('angle').valueAsNumber})
+  return o
+ }
+ function apply(preview=false){
+  const list=structuredClone(fixtures(state)),o=read()
+  list[current]=o
+  const issue=wallError(list,state)
+  msg.textContent=issue||wallNotice(o)
+  if(issue){build();frame();return}
+  if(o.wall!==get().wall)faceWall(o)
+  if(preview){
+   scene.remove(room);({room,models}=createRoom({...state,openings:list}));scene.add(room);frame();return
+  }
+  if(JSON.stringify(list)!==JSON.stringify(fixtures(state))){before();state.openings=list}
+  commit()
+ }
+ form.onsubmit=e=>{e.preventDefault();apply()}
+ form.oninput=e=>{
+  if(e.target===field('slide'))field('offset').value=e.target.value
+  updateLimits()
+  if(e.target.type==='range')apply(true)
+ }
+ form.onchange=e=>{
+  if(e.target===field('side')){
+   const max=wallLength(state,e.target.selectedIndex)-field('width').valueAsNumber
+   field('offset').value=Math.max(0,Math.min(field('offset').valueAsNumber,Math.floor(max)))
+   updateLimits()
+  }
+  if(e.target.type==='range'||e.target.tagName==='SELECT')apply()
+ }
+ panel.ontoggle=()=>{if(panel.open&&get()){faceWall(get());frame()}}
+ return refresh
+}
 function createRoom(state){
 const room=G()
 let {w,d}=state,x=w/2,z=d/2
@@ -96,6 +279,14 @@ const office=state.layout===1, lounge=state.layout===2
 const planks=office?[0xb18b70,0xbfa084,0xad866d,0xc09b7a]:lounge?[0xcd9f6a,0xc49361,0xc6905c,0xdca775]:[0xe2ba8c,0xdeb484,0xeac699,0xe6bf90]
 box(room,0xb58b63,0,-8,0,w+13,14,d+13)
 for(let i=0;i<24;i++)box(room,planks[i%4],0,-1.2,(i+.5)*d/24-z,w,2.4,d/24-.4)
+if(editor&&(state.openings||top)){
+ buildWalls(room,{...state,openings:fixtures(state)})
+ if(!office&&w>170&&d>210){
+  const carpet=Math.min(w*.56,255)
+  box(room,lounge?0xf0c89c:0xe7d9bd,5,.6,16,carpet,1,165)
+  for(let j of [-1,1])for(let q of [0,5,9])box(room,blue,5,1.2,16+j*(76-q),carpet,.3,q?1.4:4)
+ }
+}else{
 box(room,office?0x37645e:lounge?0xbc704e:0xf7f3e8,0,123,-z-4,w+14,246,8)
 box(room,office?0xdde6d5:lounge?0xffe4c1:0xadc7d9,-x-4,123,0,8,246,d)
 box(room,white,0,5,-z,w,10,3);box(room,white,-x,5,0,3,10,d)
@@ -116,6 +307,7 @@ for(let j of [-1,1])for(let q of [0,5,9])box(room,blue,5,1.2,16+j*(76-q),carpet,
  }
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-65&&v-b<70-z}))plant(room,x-39,0,-z+37,1.45)
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-48&&v+b>z-63})){let lx=x-27,lz=z-42;cyl(room,ink,lx,2,lz,17,4);cyl(room,ink,lx,74,lz,1.6,144);cyl(room,0xffd363,lx,150,lz,16,28,24)}
+}
 const models=state.list.map(([k,a,b,r],i)=>{let m=model(k);room.add(m);m.position.set(a,1,b);m.rotation.y=r*Math.PI/2;m.traverse(o=>o.userData.index=i);return m});return {room,models}}
 function build(){scene.remove(room);({room,models}=createRoom(state));scene.add(room)}
 function createPreview(host){
@@ -163,23 +355,35 @@ const stage=$('#world'),size=()=>({width:stage.clientWidth,height:stage.clientHe
 function frame(){
 let {width:w,height:h}=size(),radius=Math.hypot(state.w,state.d),ratio=w/h,editing=document.body.classList.contains('editing')
 let half=Math.max((top?radius*.5:(radius*.32+124)),radius*.56/ratio)/zoom
+if(room.userData.walls){
+ const outside=Math.max(0,...(room.userData.openings||[]).map(o=>o.out?o.width:0))
+ half+=outside*.85/Math.min(1,ratio)/zoom
+}
 Object.assign(camera,{left:-half*ratio,right:half*ratio,top:half,bottom:-half})
 const distance=Math.max(1,radius/1200)
 camera.far=3000*distance
-camera.position.set(Math.sin(angle)*(top?.1:930*distance),top?1420*distance:119+551*distance,Math.cos(angle)*(top?.1:930*distance));camera.lookAt(0,top?0:119,0);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+camera.position.set(top?0:Math.sin(angle)*930*distance,top?1420*distance:119+551*distance,top?.1:Math.cos(angle)*930*distance);camera.lookAt(0,top?0:119,0);camera.updateProjectionMatrix();camera.updateMatrixWorld()
 
+if(room.userData.walls){
+ room.userData.walls.forEach(({wall,plan},i)=>{
+  wall.visible=top||Math.cos(angle+i*Math.PI/2)>0
+  plan.visible=top
+ })
+}else{
 // Back wall, side wall, window and framed prints hide when viewed from behind.
 room.children[25].visible=Math.cos(angle)>-.04||top
 room.children.slice(26,27).forEach(o=>o.visible=Math.sin(angle)>-.04||top)
 room.children.slice(27,28).forEach(o=>o.visible=Math.cos(angle)>-.04||top)
 room.children.slice(28,46).forEach(o=>o.visible=Math.sin(angle)>-.04||top)
 room.children.slice(46,54).forEach(o=>o.visible=Math.cos(angle)>-.04||top)
+}
 render()
 for(let pin of $('#pins').children){let m=models[+pin.dataset.n],p=m.position.clone();p.y=catalog[state.list[+pin.dataset.n][0]][4]*.86;p.project(camera);pin.style.left=(p.x+1)*50+'%';pin.style.top=(1-p.y)*50+'%'}
 }
 function resize(){let {width:w,height:h}=size();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);frame()}
 const dims=k=>catalog[k].slice(2).join(' × ')+' cm',name=k=>catalog[k][0]+' '+catalog[k][1],link=k=>'<a target="_blank" rel="noopener" href="'+urls[k]+'">'+name(k)+' ↗</a>'
 const preview=i=>'view'+i+'.webp',thumb=[1,2,3,8,6,7,5,10,11,12,13,14,15,16,17].map(preview),shots=[preview(0),"office.webp","lounge.webp"]
+const refreshOpenings=editor?initOpenings():null
 build()
 if(!editor)$('#cards').innerHTML=catalog.map((v,k)=>'<article class="card"><img src="'+thumb[k]+'" alt="'+name(k)+'">'+link(k)+'<p>'+dims(k)+'</p><button data-add="'+k+'" aria-label="'+name(k)+' 추가">＋</button></article>').join('')
 if(editor){
@@ -203,7 +407,7 @@ $('#chosen').innerHTML=item?link(item[0])+'<br>'+dims(item[0])+'<br><button id="
 $('#placed').innerHTML=state.list.map(([k],n)=>'<div class="row"><button data-n="'+n+'">'+name(k)+'</button><a href="'+urls[k]+'" target="_blank" rel="noopener">제품 보기 ↗</a></div>').join('')
 }
 $('#pins').innerHTML=state.list.map(([k],n)=>'<button data-n="'+n+'" aria-label="'+name(k)+' 선택">+</button>').join('')
-if(editor){$('#width').value=+state.w.toFixed(1);$('#depth').value=+state.d.toFixed(1)
+if(editor){refreshOpenings();$('#width').value=+state.w.toFixed(1);$('#depth').value=+state.d.toFixed(1)
 $('#pyeong').value=+(state.w*state.d/CM2_PER_PYEONG).toFixed(2)
 $('#square').textContent=(state.w*state.d/10000).toFixed(2)+' ㎡'
 $('#area-error').textContent='';$('#area-empty').hidden=true;$('#shape').value=''
@@ -236,6 +440,10 @@ function setRoomSize(w,d,clear=false){
   error.textContent='각 변은 140~2,500cm 범위로 설정하세요. 비율을 바꿔 보세요.';return
  }
  const old=state
+ if(old.openings){
+  const issue=wallError(old.openings,{w,d})
+  if(issue){error.textContent='문·창문 위치를 먼저 조정하세요. '+issue;return}
+ }
  state={...old,w,d,list:clear?[]:structuredClone(old.list)}
  for(const item of state.list){
   const [x,z,a,b]=rect(item)
@@ -266,7 +474,7 @@ for(const id of ['width','depth'])$('#'+id).onchange=()=>{
 $('#save').onclick=()=>{select(-1);let a=document.createElement('a');a.href=canvas.toDataURL();a.download='ikea-korea-studio.png';a.click()}
 }
 $('#turn').onclick=()=>{angle+=Math.PI/2;frame()}
-$('#topview').onclick=()=>{top=!top;$('#topview').textContent=top?'3D 보기':'평면도';frame()}
+$('#topview').onclick=()=>{top=!top;if(!state.openings)commit(selected);$('#topview').textContent=top?'3D 보기':'평면도';frame()}
 for(let [id,step] of [['plus',.12],['minus',-.12]])$('#'+id).onclick=()=>{zoom=T.MathUtils.clamp(zoom+step,.65,2);frame()}
 if(!editor){
 const track=$('#cards'),prev=$('#prev'),next=$('#next')
@@ -403,4 +611,3 @@ window.addEventListener('storage',e=>{
  const next=JSON.parse(e.newValue)
  if(JSON.stringify(state)!==e.newValue){state=next;history=[];commit()}
 })
-
