@@ -214,8 +214,5 @@
  .opening .plan-floor{inset:calc(12svh + 26px) 0 50px}
  .opening .room-title h1{font-size:12svh}
 }
-#showcase #reel a:is(:hover,:focus-visible){background:black;color:white}
-#showcase #reel a:is(:hover,:focus-visible) :is(b,span){color:white}
-#showcase #reel a:is(:hover,:focus-visible) strong{background:var(--ikea-yellow);color:black}
-#showcase #reel a:is(:hover,:focus-visible):before{color:#888}
-#showcase #reel a:is(:hover,:focus-visible) img{filter:drop-shadow(0 0 1px white) drop-shadow(0 0 16px #ffffff30)}
+#showcase #reel a:is(:hover,:focus-visible){background:linear-gradient(#0058a312,#0058a312) var(--ikea-white);background:color-mix(in srgb,var(--ikea-blue) 7%,var(--ikea-white))}
+#showcase #reel a:is(:hover,:focus-visible)::before{color:var(--ikea-white)}
