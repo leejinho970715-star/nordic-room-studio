@@ -89,7 +89,7 @@ if(decor){box(g,0xa1a2a4,-10,76,1,38,2,25);box(g,ink,-10,88,-11,38,24,2);box(g,b
 return g}
 
 let state={w:440,d:360,layout:0,list:structuredClone(presets[0])}
-try{let saved=JSON.parse(localStorage.nordicRoom);if(saved?.list&&saved.w)state=saved}catch{}
+let hadRoom=false;try{let saved=JSON.parse(localStorage.nordicRoom);if(saved?.list&&saved.w){state=saved;hadRoom=true}}catch{}
 const render=()=>renderer.render(scene,camera)
 // All dimensions are in cm. Local +x points right when facing the wall from inside.
 function wallLength(s,i){return i%2?s.d:s.w}
@@ -613,13 +613,13 @@ $('#pyeong').value=+(state.w*state.d/CM2_PER_PYEONG).toFixed(2)
 $('#square').textContent=(state.w*state.d/10000).toFixed(2)+' ㎡'
 $('#area-error').textContent='';$('#area-empty').hidden=true;$('#shape').value=''
 $('#undo').disabled=!history.length;$('#redo').disabled=!future.length}
-try{localStorage.nordicRoom=JSON.stringify(state)}catch{}
+if(editor||hadRoom)try{localStorage.nordicRoom=JSON.stringify(state)}catch{}
 frame()}
 let outline
 function select(n){if(outline){scene.remove(outline);outline.geometry.dispose();outline.material.dispose();outline=null}selected=n;if(n>=0){outline=new T.BoxHelper(models[n],0x0058a3);scene.add(outline)}sync()}
 function commit(n=-1){
  if(pending&&JSON.stringify(pending)!==JSON.stringify(state)){
-  history.push(pending);if(history.length>40)history.shift()
+  hadRoom=true;history.push(pending);if(history.length>40)history.shift()
   future.length=0
  }
  pending=null;build();select(n)
@@ -876,9 +876,9 @@ let {n,prev}=drag;drag=null;if(n<0)return
 if((state.list[n]||personAt(n)).join()===prev.join()){pending=null;if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(personAt(n)?n:-1)}}
 if(!editor){
 const looks=[
- ['거실','함께 쉬는 거실','소파 옆에 암체어를 두고 낮은 테이블을 가운데 놓았어요. 차 한 잔 나누기 좋은 거실이에요.',0],
- ['홈 오피스','집중하는 홈 오피스','책상 옆에는 서랍을 두고, 큰 테이블은 따로 놓아 자료를 넓게 펼칠 수 있어요.',6],
- ['라운지','책이 있는 라운지','창가에 소파를 두고 맞은편 벽을 책장으로 채워 작은 도서관을 만들었어요.',4]
+ ['거실','함께 쉬는 거실','큰 소파부터 놓아보세요. 테이블과 소파 사이에 앉고 일어날 자리를 남겨두세요.',0],
+ ['홈 오피스','집중하는 홈 오피스','책상 옆에 서랍을 놓아보세요. 의자를 뒤로 빼도 테이블에 닿지 않게 간격을 맞춰주세요.',6],
+ ['라운지','책이 있는 라운지','책장은 벽에 모아보세요. 방 가운데를 비우면 창가 소파까지 걸어가기 편해요.',4]
 ]
 $('#themes').innerHTML=looks.map(([tab])=>'<button>'+tab+'</button>').join('')
 function show(i){
@@ -903,13 +903,38 @@ show(0)
 })
 $('#apply').onclick=()=>openEditor('layout='+view)
 
+const picker=$('#space-picker'),spaces=venueTemplates()
+const groups=[[0,2,3,4,5],[6,10,11,13,19],[1,7,8,9,18],[12,14,15,16,17]]
+document.querySelectorAll('#blocks .flip').forEach((el,i)=>el.onclick=()=>{
+ $('#space-name').textContent=el.querySelector('small').textContent.replace(' ↗','')
+ $('#space-list').replaceChildren(...groups[i].map(j=>{
+  const [label,w,d]=spaces[j],link=document.createElement('a')
+  link.href='editor.html?venue='+j;link.target='_blank';link.rel='noopener'
+  link.innerHTML='<b>'+label+'</b><span>'+w+' × '+d+' cm ↗</span>'
+  return link
+ }))
+ picker.showModal()
+})
 import('./motion.js?v=14').then(({start})=>start({shots,thumb,catalog,show,calm,createPreview}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){
  const params=new URLSearchParams(location.search)
  const validParam=(key,n)=>params.has(key)&&/^\d+$/.test(params.get(key))&&+params.get(key)<n
- if(validParam('layout',3)){before();state={below:state.below,above:state.above,trash:state.trash,w:440,d:360,layout:+params.get('layout'),list:structuredClone(presets[+params.get('layout')])};commit()}
+ if(validParam('venue',venueTemplates().length)){
+  const picker=$('#venue')
+  picker.value=params.get('venue');picker.onchange()
+  $('#floorPanel details').open=true
+  if(!hadRoom){
+   const i=+picker.value,[kind,w,d,list]=venueTemplates()[i]
+   before();state={...state,kind,w,d,list:structuredClone(list),layout:i<3?i:0,openings:[]};commit()
+  }else notify('기존 배치가 있어요. 현재 층 교체 또는 새 층에 추가를 선택하세요.')
+ }else if(validParam('tool',5)){
+  const id=['pyeong','openings','floorPanel details','people-panel','save'][+params.get('tool')]
+  const el=$('#'+id)
+  if(el.tagName==='DETAILS')el.open=true
+  requestAnimationFrame(()=>{el.scrollIntoView({block:'center'});(el.querySelector('summary')||el).focus({preventScroll:true})})
+ }else if(validParam('layout',3)){before();state={below:state.below,above:state.above,trash:state.trash,w:440,d:360,layout:+params.get('layout'),list:structuredClone(presets[+params.get('layout')])};commit()}
  else if(validParam('add',catalog.length))add(+params.get('add'))
  else if(validParam('select',models.length))select(+params.get('select'))
  if(location.search)window.history.replaceState(null,'',location.pathname)
