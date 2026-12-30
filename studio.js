@@ -233,7 +233,22 @@ const track=$('#cards'),prev=$('#prev'),next=$('#next')
 let target=null,held=null,blockClick=false,timer,acc=0,last=0,previous=0
 const limit=()=>Math.max(0,track.scrollWidth-track.clientWidth)
 const step=()=>track.children[1].offsetLeft-track.children[0].offsetLeft
+const centerMode=matchMedia('(hover: none), (pointer: coarse), (any-pointer: coarse) and (max-width: 1366px)')
+let centeredCard=null
+function highlightCenter(){
+ const index=Math.round(track.scrollLeft/step())
+ const card=centerMode.matches?track.children[Math.max(0,Math.min(index,track.children.length-1))]:null
+ if(card===centeredCard)return
+ centeredCard?.classList.remove('is-center')
+ card?.classList.add('is-center')
+ centeredCard=card
+}
+function configureCards(){
+ track.classList.toggle('center-mode',centerMode.matches)
+ sync()
+}
 function sync(){
+ highlightCenter()
  prev.disabled=track.scrollLeft<1
  next.disabled=track.scrollLeft>=limit()-3
  clearTimeout(timer);timer=setTimeout(()=>target=null,180)
@@ -244,6 +259,7 @@ function move(dir){
  track.scrollTo({left:target,behavior:calm?'instant':'smooth'})
 }
 prev.onclick=()=>move(-1);next.onclick=()=>move(1)
+centerMode.addEventListener('change',configureCards);configureCards()
 track.addEventListener('scroll',sync);new ResizeObserver(sync).observe(track)
 track.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}
 $('#catalog').addEventListener('wheel',e=>{
