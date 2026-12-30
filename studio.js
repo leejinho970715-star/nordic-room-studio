@@ -903,18 +903,6 @@ show(0)
 })
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-const picker=$('#space-picker'),spaces=venueTemplates()
-const groups=[[0,2,3,4,5],[6,10,11,13,19],[1,7,8,9,18],[12,14,15,16,17]]
-document.querySelectorAll('#blocks .flip').forEach((el,i)=>el.onclick=()=>{
- $('#space-name').textContent=el.querySelector('small').textContent.replace(' ↗','')
- $('#space-list').replaceChildren(...groups[i].map(j=>{
-  const [label,w,d]=spaces[j],link=document.createElement('a')
-  link.href='editor.html?venue='+j;link.target='_blank';link.rel='noopener'
-  link.innerHTML='<b>'+label+'</b><span>'+w+' × '+d+' cm ↗</span>'
-  return link
- }))
- picker.showModal()
-})
 import('./motion.js?v=14').then(({start})=>start({shots,thumb,catalog,show,calm,createPreview}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
