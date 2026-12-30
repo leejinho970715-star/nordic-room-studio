@@ -214,5 +214,14 @@
  .opening .plan-floor{inset:calc(12svh + 26px) 0 50px}
  .opening .room-title h1{font-size:12svh}
 }
+#catalog .card:is(:hover,:focus-within),
 #showcase #reel a:is(:hover,:focus-visible){background:linear-gradient(#0058a312,#0058a312) var(--ikea-white);background:color-mix(in srgb,var(--ikea-blue) 7%,var(--ikea-white))}
 #showcase #reel a:is(:hover,:focus-visible)::before{color:var(--ikea-white)}
+
+#catalog .card{transition:background-color .25s ease}
+#catalog .card img{transition:scale .35s cubic-bezier(.2,.7,.3,1),background-color .25s ease}
+#catalog .card:is(:hover,:focus-within) img{background-color:transparent;scale:1.045}
+@media(prefers-reduced-motion:reduce){
+ #catalog .card,#catalog .card img{transition:none}
+ #catalog .card:is(:hover,:focus-within) img{scale:1}
+}
