@@ -34,7 +34,7 @@ aside small{font-size:13px;color:var(--ikea-ink)}
 #picker img{background:none;aspect-ratio:1.5;margin-bottom:4px}
 #placed .row{padding:9px 0;border-color:var(--ikea-neutral)}
 #placed button{white-space:normal}
-#picker button:hover,#placed button:hover,.tools button:hover,#chosen #rotate:hover,#undo:hover,#close:hover span{background:var(--ikea-blue);color:white}
+#picker button:hover,#placed button:hover,.tools button:hover,#chosen #rotate:hover,#undo:hover{background:var(--ikea-blue);color:white}
 :focus-visible{outline:3px solid var(--ikea-blue);outline-offset:2px}
 @media(max-width:760px){
 .editing{--bar:58px}
