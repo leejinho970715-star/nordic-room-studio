@@ -88,8 +88,8 @@ return g}
 let state={w:440,d:360,layout:0,list:structuredClone(presets[0])}
 try{let saved=JSON.parse(localStorage.nordicRoom);if(saved?.list&&saved.w)state=saved}catch{}
 const render=()=>renderer.render(scene,camera)
-function build(){
-scene.remove(room);room=G();scene.add(room)
+function createRoom(state){
+const room=G()
 let {w,d}=state,x=w/2,z=d/2
 const office=state.layout===1, lounge=state.layout===2
 const planks=office?[0xb18b70,0xbfa084,0xad866d,0xc09b7a]:lounge?[0xcd9f6a,0xc49361,0xc6905c,0xdca775]:[0xe2ba8c,0xdeb484,0xeac699,0xe6bf90]
@@ -115,7 +115,46 @@ for(let j of [-1,1])for(let q of [0,5,9])box(room,blue,5,1.2,16+j*(76-q),carpet,
  }
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-65&&v-b<70-z}))plant(room,x-39,0,-z+37,1.45)
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-48&&v+b>z-63})){let lx=x-27,lz=z-42;cyl(room,ink,lx,2,lz,17,4);cyl(room,ink,lx,74,lz,1.6,144);cyl(room,0xffd363,lx,150,lz,16,28,24)}
-models=state.list.map(([k,a,b,r],i)=>{let m=model(k);room.add(m);m.position.set(a,1,b);m.rotation.y=r*Math.PI/2;m.traverse(o=>o.userData.index=i);return m})}
+const models=state.list.map(([k,a,b,r],i)=>{let m=model(k);room.add(m);m.position.set(a,1,b);m.rotation.y=r*Math.PI/2;m.traverse(o=>o.userData.index=i);return m});return {room,models}}
+function build(){scene.remove(room);({room,models}=createRoom(state));scene.add(room)}
+function createPreview(host){
+ const display=new T.WebGLRenderer({alpha:true,antialias:true})
+ display.setPixelRatio(Math.min(window.devicePixelRatio,1.6))
+ const cam=new T.OrthographicCamera(-400,400,300,-300,1,3200),stage=new T.Scene()
+ stage.add(new T.HemisphereLight(0xffffff,0xf6e7df,1.95),light.clone())
+ const layouts=presets.map((list,layout)=>createRoom({list,layout,w:440,d:360}))
+ let current=-1,sweep=.5,progress=0
+ function draw(){
+  if(current<0)return
+  const active=layouts[current],amount=(1-progress)
+  active.models.forEach((item,n)=>{
+   const t=Math.min(1,Math.max(0,progress*1.7-n*.095))
+   item.position.y=1+(1-t)**2*(92+n*12)
+   item.scale.setScalar(Math.max(.001,1-(1-t)**3))
+   item.rotation.y=presets[current][n][3]*Math.PI/2+(1-t)*.42
+  })
+  const angle=.64+.66*(sweep-.5)-amount*.28
+  cam.position.set(1050*Math.sin(angle),696+Math.sin(Math.PI*sweep)*123,1050*Math.cos(angle))
+  cam.lookAt(0,114,0)
+  display.render(stage,cam)
+ }
+ function size(){
+  const w=host.clientWidth,h=host.clientHeight
+  if(!w||!h)return
+  const half=Math.max(302,325*h/w)
+  Object.assign(cam,{left:-half*w/h,right:half*w/h,top:half,bottom:-half})
+  cam.updateProjectionMatrix()
+  display.setSize(w,h,false);draw()
+ }
+ display.domElement.setAttribute('aria-hidden','true')
+ host.prepend(display.domElement)
+ new ResizeObserver(size).observe(host);size()
+ display.domElement.onwebglcontextlost=()=>host.classList.remove('has-scene')
+ return (i,phase,reveal)=>{
+  if(i!==current){if(current>=0)stage.remove(layouts[current].room);stage.add(layouts[i].room);current=i}
+  progress=reveal;sweep=phase;draw();host.classList.add('has-scene')
+ }
+}
 const stage=$('#world'),size=()=>({width:stage.clientWidth,height:stage.clientHeight})
 function frame(){
 let {width:w,height:h}=size(),radius=Math.hypot(state.w,state.d),ratio=w/h,editing=document.body.classList.contains('editing')
@@ -274,7 +313,7 @@ show(0)
 })
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-import('./motion.js?v=11').then(({start})=>start({shots,thumb,catalog,show,calm}))
+import('./motion.js?v=12').then(({start})=>start({shots,thumb,catalog,show,calm,createPreview}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){

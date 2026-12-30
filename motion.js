@@ -1,30 +1,85 @@
-export function start({shots,thumb,catalog,show,calm}){
+export function start({shots,thumb,catalog,show,calm,createPreview}){
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const gs=window.gsap,st=window.ScrollTrigger,animate=gs&&st&&!calm
 const colors=['#e6f4ff','#ffda00','#c3e5fb','#fff2bc','#f5f5f5','#a4dcff','#ffe875','#e6f4ff','#ffe991','#dcefff']
 const products=thumb.map((src,i)=>({src,title:catalog[i][0],kind:catalog[i][1],url:'editor.html?add='+i}))
 
 const previews=['거실','홈 오피스','라운지']
-const tabs=all('.plan-tabs button')
-tabs.forEach((b,i)=>b.onclick=()=>{
+const tabs=all('.plan-tabs button'),board=$('.plan-board')
+let active=-1,slide=-1,draw,phase=.5,entry={v:0},lenis,roomTrigger,shelfTrigger
+function updateScene(){draw?.(active,phase,entry.v)}
+function selectRoom(i){
+ if(active===i)return
+ active=i
  tabs.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
  const image=$('#plan-image');image.src=shots[i];image.alt=previews[i]+' 3D 배치'
  $('.plan-start').href='editor.html?layout='+i
- $('.plan-board').dataset.room=i
- if(animate)gs.fromTo(image,{opacity:.25,y:14},{opacity:1,y:0,duration:.42,overwrite:true})
-})
-for(const i of [0,6,4,7]){
- const p=products[i],a=document.createElement('a')
- a.href=p.url;a.target='_blank';a.rel='noopener'
- a.innerHTML='<img alt="" src="'+p.src+'"><div><b>'+p.title+'</b><span>'+p.kind+' ↗</span></div>'
- $('#reel').append(a)
+ board.dataset.room=i
+ $('#scene-count').textContent='0'+(i+1)+' / 03'
+ if(animate){
+  gs.killTweensOf(entry);entry.v=0
+  gs.to(entry,{v:1,duration:.94,ease:'power1.out',onUpdate:updateScene})
+  gs.fromTo('.plan-floor',{opacity:.2,scale:.88},{opacity:1,scale:1,duration:.48,overwrite:true})
+  gs.fromTo('.echo div',{scale:1},{scale:j=>1-j%7*.048,stagger:.016,duration:.48,overwrite:true})
+ }
 }
+const featured=[0,6,4,7],shelf=$('#reel')
+for(const i of featured){
+ const p=products[i],a=document.createElement('a')
+ a.dataset.order=String(featured.indexOf(i)+1).padStart(2,'0');a.href=p.url;a.target='_blank';a.rel='noopener'
+ a.innerHTML='<img draggable="false" alt="" src="'+p.src+'"><div><b>'+p.title+'</b><span>'+p.kind+' · '+catalog[i].slice(2).join(' × ')+' cm</span><strong>내 방에 놓기 ↗</strong></div>'
+ shelf.append(a)
+}
+const cards=all('#reel a')
+function displaySlide(n){
+ if(n===slide)return
+ slide=n
+ $('#showcase').dataset.feature=n
+ $('#shelf-count').textContent='0'+(n+1)+' / 04'
+ cards.forEach((a,j)=>{
+  a.inert=n!==j
+  if(animate){
+   gs.to(a,{xPercent:110*(j-n),rotate:(j-n)*7,scale:n===j?1:.75,opacity:n===j?1:0,duration:.62,overwrite:true,ease:'power3.out'})
+   if(j===n)gs.fromTo(a.querySelector('img'),{scale:.68,y:28},{scale:1,y:0,overwrite:true,duration:.72,ease:'back.out(1.25)'})
+  }else a.hidden=n!==j
+ })
+ $('#shelf-progress').style.transform='scaleX('+((n+1)/4)+')'
+}
+function jump(trigger,n,count,action){
+ if(trigger){
+  const y=trigger.start+(trigger.end-trigger.start)*((n+.5)/count)
+  if(lenis)lenis.scrollTo(y,{immediate:true});else window.scrollTo({top:y,behavior:'instant'})
+  st.update()
+ }
+ action(n)
+}
+const go=n=>jump(shelfTrigger,(n+4)%4,4,displaySlide)
+tabs.forEach((b,i)=>b.onclick=()=>jump(roomTrigger,i,3,selectRoom))
+$('#shelf-left').onclick=()=>go(slide-1)
+$('#shelf-right').onclick=()=>go(slide+1)
+function swipe(el,fn){
+ let start=null,skip=false
+ el.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button'))return;start=[e.clientX,e.clientY];skip=false})
+ el.addEventListener('pointermove',e=>{if(start&&Math.abs(e.clientX-start[0])>14){el.setPointerCapture(e.pointerId);skip=true}})
+ el.addEventListener('pointercancel',()=>start=null)
+ el.addEventListener('pointerup',e=>{
+ if(!start)return
+ const x=e.clientX-start[0],y=e.clientY-start[1];start=null
+ if(Math.abs(x)>36&&Math.abs(x)>Math.abs(y)){skip=true;fn(x<0?1:-1)}
+ setTimeout(()=>skip=false,0)
+ })
+ el.addEventListener('click',e=>{if(skip){e.preventDefault();skip=false}},true)
+ el.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();fn(e.key==='ArrowRight'?1:-1)}})
+}
+swipe(shelf,d=>go(slide+d))
+swipe(board,d=>tabs[(active+d+3)%3].click())
+selectRoom(0);displaySlide(0)
 const pointer=$('#pointer')
 if(matchMedia('(pointer:fine)').matches&&!calm){
 window.addEventListener('pointermove',e=>{
 pointer.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)'
 pointer.style.opacity=1
-const over=!!e.target.closest('#reel a')
+const over=!!e.target.closest('#reel a img')
 pointer.classList.toggle('over',over);pointer.textContent=over?'VIEW MORE':''},{passive:true})
 document.addEventListener('mouseleave',()=>pointer.style.opacity=0)}
 for(let i=0;i<38;i++){const b=document.createElement('b'),s=3+(i*13%21);b.style.cssText='left:'+((i*31)%97)+'%;top:'+((i*43)%95)+'%;width:'+s+'px;height:'+s+'px;animation-delay:-'+i*.7+'s;opacity:'+(i%4?'.4':'1');$('#particles').append(b)}
@@ -43,15 +98,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.inert){toggle(
 if(!animate){document.body.classList.add('static');return}
 gs.registerPlugin(st)
 if(window.Lenis){
-const lenis=new Lenis({lerp:.115,smoothWheel:true,anchors:true})
+lenis=new Lenis({lerp:.115,smoothWheel:true,anchors:true})
 lenis.on('scroll',st.update);gs.ticker.add(t=>lenis.raf(t*1000))
 }
 
-gs.from('.plan-copy>*',{opacity:0,y:22,stagger:.085,duration:.55})
-gs.from('.plan-floor',{y:38,opacity:0,scale:.89,duration:.85,ease:'power3.out'})
-gs.fromTo('.echo div',{scale:1,y:0},{scale:i=>1-i%7*.048,y:i=>(i<7?1:-1)*(i%7)*2,stagger:.025,duration:.65})
-gs.to('.plan-floor',{yPercent:-7,scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom top',scrub:true}})
-gs.from('#reel a',{y:36,opacity:0,stagger:.12,duration:.6,scrollTrigger:{trigger:'#showcase',start:'top 85%'}})
+try{draw=createPreview($('.plan-floor'));updateScene()}catch(e){draw=null}
+const offset=()=> 'top '+$('header').offsetHeight
+roomTrigger=st.create({trigger:'.plan-run',start:offset,end:'bottom bottom',onUpdate:s=>{
+ const raw=s.progress*3,n=Math.min(2,Math.floor(raw))
+ phase=raw-n;selectRoom(n)
+ if(!gs.isTweening(entry))updateScene()
+}})
+shelfTrigger=st.create({trigger:'#showcase',start:offset,end:'bottom bottom',onUpdate:s=>displaySlide(Math.min(3,Math.floor(s.progress*4)))})
+gs.from('.plan-copy>*',{opacity:0,y:26,stagger:.095,duration:.6})
+gs.to('.plan-board',{scale:.95,scrollTrigger:{trigger:'.plan-run',start:'bottom 100%',end:'bottom 25%',scrub:true}})
 const seq=gs.timeline({scrollTrigger:{trigger:'#words',start:'top top',end:'bottom bottom',scrub:.55}})
 all('.word').forEach((el,i)=>{
  const halves=el.querySelectorAll('span'),caption=el.querySelector('p'),sign=i<2?1:-1,pos=i%2?'y':'x',gap=i%2?50:44
