@@ -148,4 +148,63 @@ aside h3{margin:16px 0 10px}aside button{font-size:13px;padding:0 4px}
  .editing .tools{bottom:10px}
  .editing #world{bottom:66px}
 }
+#chosen+#studio-actions,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#chosen+#studio-actions button,#people-panel button,#export-room :is(button,a){display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:30px;font-size:14px;font-weight:700;padding:0 10px;white-space:nowrap;cursor:pointer}
+#studio-actions #redo,#people-panel #drop-person,#export-room #copy-room,#export-room #export-close{background:var(--ikea-neutral);color:var(--ikea-ink)}
+#people-panel button,#export-room .pair a{background:var(--ikea-blue);color:white}
+#studio-actions #save,#export-room #send-room{background:var(--ikea-yellow);color:var(--ikea-ink)}
+#studio-actions button:disabled,#export-room button:disabled,#export-room a:not([href]){opacity:.48;pointer-events:none}
+#people-panel{margin:14px 0;border:1px solid #ddd;border-radius:16px;padding:0 12px}
+#people-panel summary{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:750;cursor:pointer;min-height:48px;list-style:none}
+#people-panel summary::-webkit-details-marker{display:none}
+#people-panel summary:after{content:"＋";margin-left:auto}
+#people-panel[open] summary:after{content:"−"}
+#people-count{font-size:12px;color:var(--ikea-blue)}
+#people-panel :is(.pair,label,p){margin:0 0 12px}
+#people-panel label{display:block;font-size:13px;font-weight:600;min-width:0}
+#people-panel .pair label{margin:0}
+#people-panel :is(input,select){box-sizing:border-box;display:block;border-radius:10px;width:100%;min-width:0;font-size:16px;min-height:44px;margin-top:5px;background:var(--ikea-neutral);padding:6px 8px;color:var(--ikea-ink);border:0}
+#people-panel p,#export-room p{font-size:14px;line-height:1.55;word-break:keep-all;color:#484848}
+#export-room,#export-room *{box-sizing:border-box}
+#export-room{margin:auto;width:min(820px,94vw);max-width:none;max-height:92vh;max-height:92dvh;border:none;border-radius:24px;padding:0;color:var(--ikea-ink);background:white;overflow:auto;overscroll-behavior:contain}
+#export-room::backdrop{background:rgba(0,0,0,.52)}
+.export-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;padding:16px 24px;z-index:1}
+#export-room h2{margin:0;font-weight:800;line-height:1.2;letter-spacing:-.04em;font-size:24px}
+#export-room #export-close{font-size:26px;width:44px}
+.export-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:24px;padding:0 24px 24px}
+.export-art{display:grid;place-items:center;background:var(--ikea-neutral);padding:12px;border-radius:16px;min-width:0}
+.export-art img{display:block;width:100%;height:auto;object-fit:contain;max-height:55dvh}
+.export-options{display:flex;flex-direction:column;gap:10px;justify-content:center;min-width:0}
+#export-room .export-options b{font-size:20px;color:var(--ikea-blue)}
+#export-room .export-options p{margin:0}
+#export-room #export-message{font-size:13px}
+#export-room [hidden],#people-panel [hidden]{display:none!important}
+@media(hover:hover){
+ #studio-actions :is(#undo,#redo,#clear,#save):enabled:hover,#people-panel button:enabled:hover,#export-room :is(button:enabled,a[href]):hover{background:var(--ikea-ink);color:white}
+}
+@media(max-width:660px) and (orientation:portrait),(max-width:550px){
+ .export-grid{grid-template-columns:100%;gap:14px;padding:0 16px 18px}
+ .export-head{padding:10px 16px}
+ .export-art img{max-height:31dvh}
+ #export-room h2{font-size:21px}
+}
+@media(max-height:520px) and (min-width:551px){
+ .export-grid{grid-template-columns:minmax(0,1fr) minmax(242px,1fr);padding:0 14px 14px;gap:12px}
+ .export-head{padding:5px 14px}
+ .export-options{gap:6px}
+ .export-art{position:sticky;top:54px;align-self:start}
+}
 
+@media(max-height:620px) and (orientation:portrait){
+ .export-art img{max-height:25dvh}
+ .export-grid{gap:10px;padding-bottom:12px}
+ .export-options{gap:8px}
+}
+@media(max-height:355px) and (orientation:landscape){
+ #export-room{max-height:98dvh}
+ #export-room .export-options b{font-size:17px}
+ #export-room .export-options p{font-size:12px}
+ .export-grid{padding-bottom:8px}
+}
+#studio-actions button[disabled],#people-panel button[disabled]{cursor:default;opacity:.45}
+@media(max-width:375px){#people-panel button,#chosen+#studio-actions button{font-size:13px;padding:0 4px}}

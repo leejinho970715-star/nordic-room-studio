@@ -1,3 +1,5 @@
+import {makePerson} from './person.js'
+import {saveView} from './export-view.js'
 import * as T from './three.js?v=r160-full'
 const $=s=>document.querySelector(s),G=()=>new T.Group(), urls=["https://www.ikea.com/kr/ko/p/klippan-2-seat-sofa-vissle-grey-s49010615/","https://www.ikea.com/kr/ko/p/poaeng-armchair-black-grann-black-s29625219/","https://www.ikea.com/kr/ko/p/lack-coffee-table-white-70449906/","https://www.ikea.com/kr/ko/p/lack-side-table-white-10449909/","https://www.ikea.com/kr/ko/p/billy-bookcase-white-00522047/","https://www.ikea.com/kr/ko/p/kallax-shelving-unit-white-70351886/","https://www.ikea.com/kr/ko/p/micke-desk-black-brown-00354275/"]
 const catalog=[['KLIPPAN','클리판 2인용소파',180,88,66],['POÄNG','포엥 암체어',68,82,100],['LACK','라크 커피테이블',90,55,45],['LACK','라크 보조테이블',55,55,45],['BILLY','빌리 책장',80,28,202],['KALLAX','칼락스 선반유닛',76.5,39,76.5],['MICKE','미케 책상',105,50,75]]
@@ -37,7 +39,7 @@ const canvas=renderer.domElement;$('#world').append(canvas);const editor=documen
 const light=new T.DirectionalLight(0xfff4de,2.15);light.position.set(180,550,330);light.castShadow=true
 Object.assign(light.shadow.camera,{left:-590,right:590,bottom:-590,top:590,near:1,far:1600});light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.65;light.shadow.bias=-.00012
 scene.add(new T.HemisphereLight(0xffffff,0xf6e7df,1.95),light)
-let room=G(),models=[],angle=.64,zoom=1,top=false,selected=-1,history=[],view=0,drag,anim=false
+let room=G(),models=[],angle=.64,zoom=1,top=false,selected=-1,history=[],future=[],pending=null,view=0,drag,anim=false
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, tween=window.gsap&&!calm
 const cache=new Map(),wood=0xca925d,white=0xfaf8f1,blue=0x155994,ink=0x262328,gold=0xffbc0b
 function mesh(g,geo,col,x,y,z){if(!cache.has(col))cache.set(col,new T.MeshStandardMaterial({color:col,roughness:.86}))
@@ -272,6 +274,201 @@ function initOpenings(){
  panel.ontoggle=()=>{if(panel.open&&get()){faceWall(get());frame()}}
  return refresh
 }
+// The Roomly figures are in metres. Keep furniture indices independent of people.
+function personAt(n){return state.people?.[n-state.list.length]}
+function personLabel(p){return (p[0]?'여성':'남성')+' · '+p[4]+'cm'}
+function personMesh(p){
+ const g=G(),woman=!!p[0],sitting=!!p[5]
+ function B(x,y,z,a,b,d,c,geo=cube){const m=mesh(g,geo,c,x,y,z);m.scale.set(a,b,d);return m}
+ const E=(...args)=>B(...args,ball)
+ function cached(key,make){if(!cache.has(key))cache.set(key,make());return cache.get(key)}
+ makePerson({B,E,G:g,cached,color:woman?0xffda00:0x0058a3,woman,sitting})
+ const scale=p[4]/(1.768*(woman?.93:1))
+ if(sitting&&p[6]>=0){
+  const seat=state.list[p[6]],level=seat?.[0]===8?30:44
+  const hip=.56*(woman?.93:1),delta=level/scale-hip
+  for(const part of g.children){
+   // Fit the lower legs to the seat while keeping the soles on the floor.
+   if(part.position.y===0&&part.position.z===0)part.scale.y*=(hip+delta)/hip
+   else part.position.y+=delta*Math.min(1,part.position.y/hip)
+  }
+ }
+ g.scale.setScalar(scale)
+ return g
+}
+function attach(p,list){
+ if(p[6]<0)return
+ const seat=list[p[6]]
+ if(!seat)return
+ const [k,x,z,r]=seat,offset=k===0?8:k===1?-5:0
+ p[1]=x+Math.sin(r*Math.PI/2)*offset;p[2]=z+Math.cos(r*Math.PI/2)*offset;p[3]=r;p[5]=true
+}
+function roomPeople(s,room,models){
+ for(const p of s.people||[]){
+  attach(p,s.list)
+  const g=personMesh(p),n=models.length
+  g.position.set(p[1],1,p[2]);g.rotation.y=p[3]*Math.PI/2
+  g.traverse(o=>o.userData.index=n);room.add(g);models.push(g)
+ }
+}
+function personFootprint(p){
+ const scale=p[4]/176.8,dir=p[3]*Math.PI/2
+ const shift=(p[5]?27:3)*scale
+ const a=31*scale,b=(p[5]?42:26)*scale
+ return [p[1]+Math.sin(dir)*shift,p[2]+Math.cos(dir)*shift,p[3]%2?b:a,p[3]%2?a:b]
+}
+function fitsPerson(p,list){
+ const [x,z,a,b]=personFootprint(p)
+ const clear=([u,v,w,h])=>Math.abs(x-u)>=a+w||Math.abs(z-v)>=b+h
+ return Math.abs(x)+a<=state.w/2&&Math.abs(z)+b<=state.d/2&&
+ list.every((it,i)=>i===p[6]||clear(rect(it)))&&
+ (state.people||[]).every(other=>other===p||clear(personFootprint(other)))
+}
+function placeFree(p){
+ p[6]=-1
+ if(fitsPerson(p,state.list))return true
+ const x=p[1],z=p[2]
+ for(let radius=10;radius<=Math.max(state.w,state.d);radius+=10){
+  for(let j=-radius;j<=radius;j+=10){
+   for(const [dx,dz] of [[j,radius],[j,-radius],[radius,j],[-radius,j]]){
+    p[1]=x+dx;p[2]=z+dz
+    if(fitsPerson(p,state.list))return true
+   }
+  }
+ }
+ return false
+}
+function initPeople(){
+ const who=$('#who'),pose=$('#pose'),seat=$('#seat'),height=$('#stature'),panel=$('#people-panel')
+ let index=0
+ function refresh(){
+  const people=state.people||[]
+  if(personAt(selected)){index=selected-state.list.length;panel.open=true}
+  index=Math.max(0,Math.min(index,people.length-1))
+  $('#people-count').textContent=people.length+'명'
+  $('#person-editor').hidden=!people.length
+  if(!people.length)return
+  who.replaceChildren(...people.map((p,i)=>new Option((i+1)+'. '+personLabel(p),i)))
+  who.selectedIndex=index
+  const p=people[index]
+  height.value=p[4];pose.value=p[5]?'sit':'stand'
+  $('#seat-field').hidden=!p[5]
+  seat.replaceChildren(new Option('직접 배치','-1'))
+  state.list.forEach(([k],i)=>{
+   if(![0,1,8].includes(k))return
+   const opt=new Option((i+1)+'. '+name(k),i)
+   opt.disabled=people.some(other=>p!==other&&other[6]===i)
+   seat.add(opt)
+  })
+  seat.value=String(p[6])
+  $('#turn-person').disabled=p[6]>=0
+  $('#pose-help').textContent=p[6]>=0?'가구를 움직이면 인물도 함께 움직여요.':p[5]?(seat.length>1?'앉을 가구를 선택하거나 인물을 직접 옮기세요.':'소파, 암체어 또는 스툴을 추가하면 앉힐 수 있어요.'):'인물을 끌어 옮기거나 방향을 바꿔 보세요.'
+ }
+ function addFigure(female){
+  const p=[female,0,0,0,female?164:177,false,-1]
+  if(!placeFree(p))return notify('인물이 들어갈 공간이 부족해요.')
+  before();state.people??=[];state.people.push(p);commit(state.list.length+state.people.length-1)
+ }
+ $('#add-man').onclick=()=>addFigure(0)
+ $('#add-woman').onclick=()=>addFigure(1)
+ who.onchange=()=>select(state.list.length+who.selectedIndex)
+ function change(fn){
+  const p=state.people[index]
+  before();fn(p)
+  if(p[6]>=0)attach(p,state.list)
+  if(p[6]<0&&!placeFree(p)){state=pending;pending=null;notify('인물이 들어갈 공간이 부족해요.')}
+  else if(!fitsPerson(p,state.list)){
+   state=pending;pending=null;notify('가구 앞에 앉을 공간을 더 확보해 주세요.')
+  }
+  commit(state.list.length+index)
+ }
+ height.onchange=()=>change(p=>p[4]=T.MathUtils.clamp(Math.round(height.valueAsNumber||p[4]),120,210))
+ pose.onchange=()=>change(p=>{p[5]=pose.value==='sit';p[6]=-1})
+ seat.onchange=()=>change(p=>p[6]=Number(seat.value))
+ $('#turn-person').onclick=()=>change(p=>p[3]=(p[3]+1)%4)
+ $('#drop-person').onclick=()=>{before();state.people.splice(index,1);commit()}
+ return refresh
+}
+function initExport(){
+ const modal=$('#export-room'),preview=$('#export-preview'),message=$('#export-message')
+ const png=$('#download-png'),pdf=$('#download-pdf'),send=$('#send-room'),copy=$('#copy-room')
+ let current=0,file,links=[]
+ function snapshot(){
+  const old=renderer.getSize(new T.Vector2()),density=renderer.getPixelRatio()
+  const view=document.createElement('canvas'),ctx=view.getContext('2d')
+  const scale=2048/Math.max(old.x,old.y)
+  const w=Math.round(old.x*scale),h=Math.round(old.y*scale)
+  const unit=Math.min(w,h*1.6)/32
+  view.width=w;view.height=h+Math.ceil(unit*3)
+  ctx.fillStyle='white';ctx.fillRect(0,0,w,view.height)
+  if(outline)outline.visible=false
+  try{
+   renderer.setPixelRatio(1);renderer.setSize(w,h,false);render()
+   ctx.drawImage(canvas,0,0,w,h)
+  }finally{
+   if(outline)outline.visible=true
+   renderer.setPixelRatio(density);renderer.setSize(old.x,old.y,false);render()
+  }
+  ctx.fillStyle='#0058a3';ctx.fillRect(0,h,w,view.height-h)
+  ctx.fillStyle='#ffda00';ctx.fillRect(0,h,unit*.25,view.height-h)
+  ctx.fillStyle='white';ctx.font='bold '+unit*.8+'px Arial';ctx.fillText('IKEA KOREA STUDIO',unit,h+unit*1.28)
+  ctx.font=unit*.64+'px sans-serif';ctx.fillText($('#export-mode').textContent+'   ·   '+$('#export-size').textContent,unit,h+unit*2.32,w-unit*2)
+  return view
+ }
+ modal.onclose=()=>{
+  current++;file=null;preview.removeAttribute('src')
+  for(const a of [png,pdf])a.removeAttribute('href')
+  links.forEach(url=>URL.revokeObjectURL(url));links=[]
+ }
+ $('#export-close').onclick=()=>modal.close()
+ modal.onclick=e=>{if(e.target===modal&&e.target.getBoundingClientRect){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
+ $('#save').onclick=async()=>{
+  if(drag||modal.open)return
+  const id=++current
+  $('#export-mode').textContent=top?'평면도':'3D 배치도'
+  $('#export-size').textContent=+(state.w*state.d/CM2_PER_PYEONG).toFixed(2)+'평 · '+(state.w*state.d/10000).toFixed(2)+'㎡ · 가구 '+state.list.length+'개 · 인물 '+(state.people?.length||0)+'명'
+  message.textContent='이미지를 준비하고 있어요.'
+  copy.hidden=send.hidden=true;send.disabled=copy.disabled=false
+  modal.showModal()
+  try{
+   const view=snapshot(),blob=await saveView(view,'png')
+   if(!modal.open||id!==current)return
+   preview.src=png.href=URL.createObjectURL(blob);links.push(png.href)
+   file=new File([blob],png.download,{type:'image/png'})
+   copy.hidden=!(navigator.clipboard?.write&&window.ClipboardItem)
+   send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))
+   message.textContent=send.hidden?'PNG를 저장해 SNS에 첨부하세요.':'공유할 앱을 선택해 주세요.'
+   const doc=await saveView(view,'pdf')
+   if(!modal.open||id!==current)return
+   pdf.href=URL.createObjectURL(doc);links.push(pdf.href)
+  }catch{if(current===id)message.textContent=file?'PDF 생성에 실패했어요. PNG로 저장해 주세요.':'화면을 저장하지 못했어요. 닫고 다시 시도해 주세요.'}
+ }
+ for(const button of [send,copy])button.onclick=async()=>{
+  if(!file)return
+  const id=current
+  send.disabled=copy.disabled=true
+  try{
+   if(button===send)await navigator.share({files:[file]})
+   else await navigator.clipboard.write([new ClipboardItem({'image/png':file})])
+   if(id===current)message.textContent=button===send?'이미지를 공유 창으로 전달했어요.':'이미지를 복사했어요. 원하는 앱에 붙여 넣으세요.'
+  }catch(e){if(id===current)message.textContent=e.name==='AbortError'?'공유를 취소했어요.':'PNG를 저장한 뒤 SNS에 직접 첨부해 주세요.'}
+  finally{if(id===current)send.disabled=copy.disabled=false}
+ }
+}
+function historyStep(back){
+ if(drag||$('#export-room').open)return
+ const from=back?history:future,to=back?future:history
+ if(!from.length)return
+ to.push(structuredClone(state));state=from.pop();pending=null
+ commit()
+}
+function onHistoryKey(e){
+ if(!editor||drag||e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey)||$('#export-room').open)return
+ if(e.target.isContentEditable||e.target.closest?.('textarea,input:not([type=range])'))return
+ if(!['KeyZ','KeyY'].includes(e.code))return
+ e.preventDefault()
+ historyStep(e.code==='KeyZ'&&!e.shiftKey)
+}
 function createRoom(state){
 const room=G()
 let {w,d}=state,x=w/2,z=d/2
@@ -308,7 +505,7 @@ for(let j of [-1,1])for(let q of [0,5,9])box(room,blue,5,1.2,16+j*(76-q),carpet,
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-65&&v-b<70-z}))plant(room,x-39,0,-z+37,1.45)
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-48&&v+b>z-63})){let lx=x-27,lz=z-42;cyl(room,ink,lx,2,lz,17,4);cyl(room,ink,lx,74,lz,1.6,144);cyl(room,0xffd363,lx,150,lz,16,28,24)}
 }
-const models=state.list.map(([k,a,b,r],i)=>{let m=model(k);room.add(m);m.position.set(a,1,b);m.rotation.y=r*Math.PI/2;m.traverse(o=>o.userData.index=i);return m});return {room,models}}
+const models=state.list.map(([k,a,b,r],i)=>{let m=model(k);room.add(m);m.position.set(a,1,b);m.rotation.y=r*Math.PI/2;m.traverse(o=>o.userData.index=i);return m});roomPeople(state,room,models);return {room,models}}
 function build(){scene.remove(room);({room,models}=createRoom(state));scene.add(room)}
 function createPreview(host){
  const display=new T.WebGLRenderer({alpha:true,antialias:true})
@@ -383,6 +580,7 @@ for(let pin of $('#pins').children){let m=models[+pin.dataset.n],p=m.position.cl
 function resize(){let {width:w,height:h}=size();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);frame()}
 const dims=k=>catalog[k].slice(2).join(' × ')+' cm',name=k=>catalog[k][0]+' '+catalog[k][1],link=k=>'<a target="_blank" rel="noopener" href="'+urls[k]+'">'+name(k)+' ↗</a>'
 const preview=i=>'view'+i+'.webp',thumb=[1,2,3,8,6,7,5,10,11,12,13,14,15,16,17].map(preview),shots=[preview(0),"office.webp","lounge.webp"]
+const refreshPeople=editor?initPeople():null
 const refreshOpenings=editor?initOpenings():null
 build()
 if(!editor)$('#cards').innerHTML=catalog.map((v,k)=>'<article class="card"><img src="'+thumb[k]+'" alt="'+name(k)+'">'+link(k)+'<p>'+dims(k)+'</p><button data-add="'+k+'" aria-label="'+name(k)+' 추가">＋</button></article>').join('')
@@ -402,8 +600,8 @@ filters.onclick=e=>{
 function notify(msg){$('#status').textContent=msg;clearTimeout(notify.t);notify.t=setTimeout(()=>$('#status').textContent='',2100)}
 function sync(){
 if(editor){
-let item=state.list[selected]
-$('#chosen').innerHTML=item?link(item[0])+'<br>'+dims(item[0])+'<br><button id="rotate">90° 회전</button><button id="remove">삭제</button>':'가구를 선택해 옮기거나 회전해 보세요.'
+let item=state.list[selected];refreshPeople()
+$('#chosen').innerHTML=personAt(selected)?personLabel(personAt(selected))+' · 아래 인물 배치에서 편집하세요.':item?link(item[0])+'<br>'+dims(item[0])+'<br><button id="rotate">90° 회전</button><button id="remove">삭제</button>':'가구를 선택해 옮기거나 회전해 보세요.'
 $('#placed').innerHTML=state.list.map(([k],n)=>'<div class="row"><button data-n="'+n+'">'+name(k)+'</button><a href="'+urls[k]+'" target="_blank" rel="noopener">제품 보기 ↗</a></div>').join('')
 }
 $('#pins').innerHTML=state.list.map(([k],n)=>'<button data-n="'+n+'" aria-label="'+name(k)+' 선택">+</button>').join('')
@@ -411,28 +609,44 @@ if(editor){refreshOpenings();$('#width').value=+state.w.toFixed(1);$('#depth').v
 $('#pyeong').value=+(state.w*state.d/CM2_PER_PYEONG).toFixed(2)
 $('#square').textContent=(state.w*state.d/10000).toFixed(2)+' ㎡'
 $('#area-error').textContent='';$('#area-empty').hidden=true;$('#shape').value=''
-$('#undo').disabled=!history.length}
+$('#undo').disabled=!history.length;$('#redo').disabled=!future.length}
 try{localStorage.nordicRoom=JSON.stringify(state)}catch{}
 frame()}
 let outline
 function select(n){if(outline){scene.remove(outline);outline.geometry.dispose();outline.material.dispose();outline=null}selected=n;if(n>=0){outline=new T.BoxHelper(models[n],0x0058a3);scene.add(outline)}sync()}
-function commit(n=-1){build();select(n)}
-function before(){history.push(structuredClone(state));if(history.length>40)history.shift()}
+function commit(n=-1){
+ if(pending&&JSON.stringify(pending)!==JSON.stringify(state)){
+  history.push(pending);if(history.length>40)history.shift()
+  future.length=0
+ }
+ pending=null;build();select(n)
+}
+function before(){pending=structuredClone(state)}
 function rect([k,x,z,r]){let a=catalog[k];return [x,z,a[2+r%2]/2,a[3-r%2]/2]}
-function valid(list){return list.every((it,i)=>{let [x,z,a,b]=rect(it);return Math.abs(x)+a<=state.w/2&&Math.abs(z)+b<=state.d/2&&list.slice(0,i).every(other=>{let [u,v,c,d]=rect(other);return Math.abs(x-u)>=a+c||Math.abs(z-v)>=b+d})})}
+function valid(list){
+ for(const p of state.people||[])attach(p,list)
+ return (state.people||[]).every(p=>fitsPerson(p,list))&&list.every((it,i)=>{let [x,z,a,b]=rect(it);return Math.abs(x)+a<=state.w/2&&Math.abs(z)+b<=state.d/2&&list.slice(0,i).every(other=>{let [u,v,c,d]=rect(other);return Math.abs(x-u)>=a+c||Math.abs(z-v)>=b+d})})}
 function openEditor(query){window.open('editor.html?'+query,'_blank','noopener')}
 function add(k){if(!editor)return openEditor('add='+k);let best,score=Infinity;for(let x=-state.w/2+catalog[k][2]/2;x<=state.w/2-catalog[k][2]/2;x+=10)for(let z=-state.d/2+catalog[k][3]/2;z<=state.d/2-catalog[k][3]/2;z+=10){let a=[k,x,z,0];if(x*x+z*z<score&&valid([...state.list,a])){score=x*x+z*z;best=a}}
 if(!best)return notify('배치할 공간이 부족해요');before();state.list.push(best);commit(state.list.length-1)}
-function check(n){if(!valid(state.list)){state=history.pop();notify('가구가 겹치거나 벽을 벗어났어요')}commit(n)}
+function check(n){if(!valid(state.list)){state=pending;pending=null;notify('가구가 겹치거나 벽을 벗어났어요')}commit(n)}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return
 
 if(b.dataset.add!=null)add(+b.dataset.add)
 if(b.dataset.n!=null){if(editor)select(+b.dataset.n);else openEditor('select='+b.dataset.n)}
 if(b.id==='rotate'){before();state.list[selected][3]=(state.list[selected][3]+1)%4;check(selected)}
-if(b.id==='remove'){before();state.list.splice(selected,1);commit()}})
+if(b.id==='remove'){before();state.list.splice(selected,1)
+ for(const p of state.people||[]){
+  if(p[6]===selected){p[6]=-1;p[5]=false;if(!placeFree(p)){state=pending;pending=null;commit();notify('인물을 먼저 옮겨 주세요.');return}}
+  else if(p[6]>selected)p[6]--
+ }
+ check(-1)}})
 if(editor){
-$('#clear').onclick=()=>{before();state.list=[];commit()}
-$('#undo').onclick=()=>{if(history.length){state=history.pop();commit()}}
+$('#clear').onclick=()=>{before();if(!state.list.length&&!state.people?.length){pending=null;return}state.list=[];state.people=[];commit()}
+$('#undo').onclick=()=>historyStep(true)
+$('#redo').onclick=()=>historyStep(false)
+document.addEventListener('keydown',onHistoryKey)
+initExport()
 const error=$('#area-error'),empty=$('#area-empty')
 function setRoomSize(w,d,clear=false){
  empty.hidden=true
@@ -444,7 +658,7 @@ function setRoomSize(w,d,clear=false){
   const issue=wallError(old.openings,{w,d})
   if(issue){error.textContent='문·창문 위치를 먼저 조정하세요. '+issue;return}
  }
- state={...old,w,d,list:clear?[]:structuredClone(old.list)}
+ state={...old,w,d,people:clear?[]:structuredClone(old.people||[]),list:clear?[]:structuredClone(old.list)}
  for(const item of state.list){
   const [x,z,a,b]=rect(item)
   item[1]=T.MathUtils.clamp(x,a-w/2,w/2-a)
@@ -452,11 +666,11 @@ function setRoomSize(w,d,clear=false){
  }
  if(!valid(state.list)){
   state=old
-  error.textContent='가구가 겹치거나 벽을 벗어나 기존 방을 유지했어요. 면적을 늘리거나 빈 방으로 시작하세요.'
+  error.textContent='가구나 인물이 겹치거나 벽을 벗어나 기존 방을 유지했어요. 면적을 늘리거나 빈 방으로 시작하세요.'
   empty.hidden=false;empty.onclick=()=>setRoomSize(w,d,true)
   return
  }
- history.push(structuredClone(old));if(history.length>40)history.shift()
+ pending=old
  zoom=1;commit()
 }
 $('#floor-size').oninput=()=>{empty.hidden=true;error.textContent=''}
@@ -471,7 +685,7 @@ $('#floor-size').onsubmit=e=>{
 for(const id of ['width','depth'])$('#'+id).onchange=()=>{
  setRoomSize($('#width').valueAsNumber,$('#depth').valueAsNumber)
 }
-$('#save').onclick=()=>{select(-1);let a=document.createElement('a');a.href=canvas.toDataURL();a.download='ikea-korea-studio.png';a.click()}
+
 }
 $('#turn').onclick=()=>{angle+=Math.PI/2;frame()}
 $('#topview').onclick=()=>{top=!top;if(!state.openings)commit(selected);$('#topview').textContent=top?'3D 보기':'평면도';frame()}
@@ -559,13 +773,13 @@ const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
 function point(e){let r=stage.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height},camera);return ray.ray.intersectPlane(floor,new T.Vector3())}
 canvas.onpointerdown=e=>{if(drag)return
 let start=point(e),hit=ray.intersectObjects(models,true)[0],n=hit?.object.userData.index??-1
-canvas.setPointerCapture(e.pointerId);drag={n,id:e.pointerId,start,x:e.clientX,a:angle,prev:state.list[n]?.slice()};if(n>=0){select(n);before()}}
+canvas.setPointerCapture(e.pointerId);drag={n,id:e.pointerId,start,x:e.clientX,a:angle,prev:(state.list[n]||personAt(n))?.slice()};if(n>=0){select(n);before()}}
 canvas.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;let {n,prev,start}=drag
 if(n<0){angle=drag.a+(e.clientX-drag.x)*.009;frame();return}
-let d=point(e).sub(start),item=state.list[n],m=models[n];item[1]=Math.round(prev[1]+d.x);item[2]=Math.round(prev[2]+d.z);m.position.set(item[1],1,item[2]);outline.update();outline.material.color.setHex(valid(state.list)?0x0058a3:0xffda00);frame()}
+let d=point(e).sub(start),item=state.list[n]||personAt(n),m=models[n];if(personAt(n)&&item[6]>=0)return;item[1]=Math.round(prev[1]+d.x);item[2]=Math.round(prev[2]+d.z);m.position.set(item[1],1,item[2]);for(const [i,p] of (state.people||[]).entries()){if(p[6]===n){attach(p,state.list);models[state.list.length+i].position.set(p[1],1,p[2])}}outline.update();outline.material.color.setHex(valid(state.list)?0x0058a3:0xffda00);frame()}
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(!drag||drag.id!==e.pointerId)return
 let {n,prev}=drag;drag=null;if(n<0)return
-if(state.list[n].join()===prev.join()){history.pop();if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(-1)}}
+if((state.list[n]||personAt(n)).join()===prev.join()){pending=null;if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(personAt(n)?n:-1)}}
 if(!editor){
 const looks=[
  ['거실','함께 쉬는 거실','소파 옆에 암체어를 두고 낮은 테이블을 가운데 놓았어요. 차 한 잔 나누기 좋은 거실이에요.',0],
@@ -609,5 +823,5 @@ if(editor){
 window.addEventListener('storage',e=>{
  if(e.key!=='nordicRoom'||!e.newValue||drag)return
  const next=JSON.parse(e.newValue)
- if(JSON.stringify(state)!==e.newValue){state=next;history=[];commit()}
+ if(JSON.stringify(state)!==e.newValue){state=next;history=[];future=[];pending=null;commit()}
 })

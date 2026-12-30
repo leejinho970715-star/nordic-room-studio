@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D 방 꾸미기 편집기 | IKEA KOREA STUDIO</title>
-<meta name="description" content="IKEA 소파, 테이블, 책장 등 가구 15종을 우리 집 크기에 맞춰 배치해 보세요. 3D와 평면도를 오가며 가구를 옮기고 배치 이미지를 저장할 수 있습니다.">
+<meta name="description" content="IKEA 소파, 테이블, 책장 등 가구 15종을 우리 집 크기에 맞춰 배치해 보세요. 3D와 평면도를 오가며 가구와 인물을 배치하고 PNG와 PDF로 저장하거나 공유할 수 있습니다.">
 <meta name="author" content="EungyuLee">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0058a3">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="3D 방 꾸미기 편집기 | IKEA KOREA STUDIO">
 <meta name="twitter:description" content="IKEA 소파, 테이블, 책장 등 가구 15종을 우리 집 크기에 맞춰 배치해 보세요. 3D와 평면도를 오가며 가구를 옮기고 배치 이미지를 저장할 수 있습니다."><meta name="twitter:image" content="https://nordic-room-studio.vercel.app/og.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"3D 방 꾸미기 편집기 | IKEA KOREA STUDIO","url":"https://nordic-room-studio.vercel.app/editor.html","description":"IKEA 소파, 테이블, 책장 등 가구 15종을 우리 집 크기에 맞춰 배치해 보세요. 3D와 평면도를 오가며 가구를 옮기고 배치 이미지를 저장할 수 있습니다.","inLanguage":"ko-KR","image":"https://nordic-room-studio.vercel.app/og.jpg","author":{"@type":"Person","name":"EungyuLee"},"applicationCategory":"DesignApplication","operatingSystem":"Web"}</script>
-<link rel="stylesheet" href="./style.css?v=13"><link rel="stylesheet" href="editor.css?v=22"><link rel="stylesheet" href="identity.css?v=13"></head><body class="editing"><header><a id="close" href="./"><img src="https://www.ikea.com/global/assets/logos/brand/ikea.svg" width="78" height="32" alt="IKEA"><span class="studio-name">IKEA KOREA STUDIO</span><span class="go-home">홈으로</span></a><a class="shop" href="https://www.ikea.com/kr/ko/campaigns/?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=kr_activateikealed_local_fy27_AODecPmax&amp;utm_content=google_pmax_cpc_18_non_dec&amp;gad_source=1&amp;gad_campaignid=24575040207&amp;gbraid=0AAAAACN9gs4q7B-xMHfRUCQkJQxryEDBA&amp;gclid=Cj0KCQiArsjZBhCbARIsAIeuNokemIiNNn78j9FdvoXJIEdY5dtL3tQU7SFXTQh6pKP-mSn3r3vovbUaAgtBEALw_wcB" target="_blank" rel="noopener">IKEA 코리아 ↗</a></header><main id="hero"><div id="stage"><div id="world"></div><div id="pins"></div><div class="tools"><button id="turn" title="시점 회전">↻ 시점 회전</button><button id="topview">평면도</button><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button></div><div id="caption">가구를 끌어서 위치를 바꿔보세요</div><div id="status" role="status"></div></div>
+<link rel="stylesheet" href="./style.css?v=13"><link rel="stylesheet" href="editor.css?v=23"><link rel="stylesheet" href="identity.css?v=13"></head><body class="editing"><header><a id="close" href="./"><img src="https://www.ikea.com/global/assets/logos/brand/ikea.svg" width="78" height="32" alt="IKEA"><span class="studio-name">IKEA KOREA STUDIO</span><span class="go-home">홈으로</span></a><a class="shop" href="https://www.ikea.com/kr/ko/campaigns/?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=kr_activateikealed_local_fy27_AODecPmax&amp;utm_content=google_pmax_cpc_18_non_dec&amp;gad_source=1&amp;gad_campaignid=24575040207&amp;gbraid=0AAAAACN9gs4q7B-xMHfRUCQkJQxryEDBA&amp;gclid=Cj0KCQiArsjZBhCbARIsAIeuNokemIiNNn78j9FdvoXJIEdY5dtL3tQU7SFXTQh6pKP-mSn3r3vovbUaAgtBEALw_wcB" target="_blank" rel="noopener">IKEA 코리아 ↗</a></header><main id="hero"><div id="stage"><div id="world"></div><div id="pins"></div><div class="tools"><button id="turn" title="시점 회전">↻ 시점 회전</button><button id="topview">평면도</button><button id="minus" aria-label="축소">−</button><button id="plus" aria-label="확대">＋</button></div><div id="caption">가구를 끌어서 위치를 바꿔보세요</div><div id="status" role="status"></div></div>
 <aside><h1>내 방 꾸미기</h1><form id="floor-size" novalidate>
 <div class="area-head"><label for="pyeong">실사용 면적</label><output id="square"></output></div>
 <div class="area-row"><label><input id="pyeong" aria-label="실사용 면적 (평)" type="number" inputmode="decimal" min="1" max="100" step="any" required>평</label>
@@ -45,4 +45,32 @@
  </form>
  <p id="wall-message" role="status"></p>
 </details>
-<div id="chosen"></div><div class="row"><button id="undo">↶ 되돌리기</button><button id="clear">비우기</button><button id="save">↓ 이미지 저장</button></div><h3>가구 추가 <small id="count" aria-live="polite">15개 제품</small></h3><div id="filters" role="group" aria-label="가구 카테고리"></div><div id="picker"></div><h3>배치한 가구</h3><div id="placed"></div></aside></main><script type="module" src="./studio.js?v=21"></script></body></html>
+<div id="chosen"></div><div class="row" id="studio-actions">
+<button id="undo" aria-keyshortcuts="Control+z Meta+z" title="Ctrl + Z">↶ 실행 취소</button>
+<button id="redo" aria-keyshortcuts="Control+y Control+Shift+z Meta+Shift+z" title="Ctrl + Y">↷ 다시 실행</button>
+<button id="clear" title="가구와 인물 비우기">비우기</button><button id="save" aria-haspopup="dialog">저장 · 공유 ↗</button>
+</div>
+<details id="people-panel">
+<summary>인물 배치 <span id="people-count"></span></summary>
+<p>사람을 추가해 가구와 공간의 크기를 비교해 보세요.</p>
+<div class="pair"><button id="add-man">＋ 남성 추가</button><button id="add-woman">＋ 여성 추가</button></div>
+<div id="person-editor" hidden>
+<label>편집할 인물<select id="who"></select></label>
+<div class="pair"><label>키 (cm)<input id="stature" type="number" min="120" max="210" inputmode="numeric"></label>
+<label>자세<select id="pose"><option value="stand">서 있기</option><option value="sit">앉기</option></select></label></div>
+<label id="seat-field" hidden>앉을 가구<select id="seat"></select></label>
+<p id="pose-help">인물을 끌어 옮기거나 방향을 바꿔 보세요.</p>
+<div class="pair"><button id="turn-person">90° 회전</button><button id="drop-person">인물 삭제</button></div>
+</div>
+</details><h3>가구 추가 <small id="count" aria-live="polite">15개 제품</small></h3><div id="filters" role="group" aria-label="가구 카테고리"></div><div id="picker"></div><h3>배치한 가구</h3><div id="placed"></div></aside></main><dialog id="export-room" aria-labelledby="export-title">
+<div class="export-head"><h2 id="export-title">저장 · 공유</h2><button id="export-close" autofocus aria-label="닫기">×</button></div>
+<div class="export-grid">
+<div class="export-art"><img id="export-preview" alt="배치한 방 미리보기"></div>
+<div class="export-options">
+<b id="export-mode"></b><p id="export-size"></p>
+<div class="pair"><a id="download-png" download="ikea-korea-studio.png">PNG 저장 ↓</a><a id="download-pdf" download="ikea-korea-studio.pdf">PDF 저장 ↓</a></div>
+<button id="send-room">SNS에 이미지 공유 ↗</button>
+<button id="copy-room">이미지 복사</button>
+<p id="export-message" role="status" aria-live="polite">이미지를 준비하고 있어요.</p>
+</div></div>
+</dialog><script type="module" src="./studio.js?v=23"></script></body></html>
