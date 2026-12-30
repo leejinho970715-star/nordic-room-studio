@@ -1,5 +1,5 @@
 import {makePerson} from './person.js'
-import {saveView} from './export-view.js'
+import {saveView} from './export-view.js?v=2'
 import * as T from './three.js?v=r160-full'
 const $=s=>document.querySelector(s),G=()=>new T.Group(), urls=["https://www.ikea.com/kr/ko/p/klippan-2-seat-sofa-vissle-grey-s49010615/","https://www.ikea.com/kr/ko/p/poaeng-armchair-black-grann-black-s29625219/","https://www.ikea.com/kr/ko/p/lack-coffee-table-white-70449906/","https://www.ikea.com/kr/ko/p/lack-side-table-white-10449909/","https://www.ikea.com/kr/ko/p/billy-bookcase-white-00522047/","https://www.ikea.com/kr/ko/p/kallax-shelving-unit-white-70351886/","https://www.ikea.com/kr/ko/p/micke-desk-black-brown-00354275/"]
 const catalog=[['KLIPPAN','클리판 2인용소파',180,88,66],['POÄNG','포엥 암체어',68,82,100],['LACK','라크 커피테이블',90,55,45],['LACK','라크 보조테이블',55,55,45],['BILLY','빌리 책장',80,28,202],['KALLAX','칼락스 선반유닛',76.5,39,76.5],['MICKE','미케 책상',105,50,75]]
@@ -395,7 +395,7 @@ function initExport(){
  let current=0,file,links=[]
  function snapshot(){
   const old=renderer.getSize(new T.Vector2()),density=renderer.getPixelRatio()
-  const view=document.createElement('canvas'),ctx=view.getContext('2d')
+  const view=document.createElement('canvas'),ctx=view.getContext('2d',{willReadFrequently:true})
   const scale=2048/Math.max(old.x,old.y)
   const w=Math.round(old.x*scale),h=Math.round(old.y*scale)
   const unit=Math.min(w,h*1.6)/32
@@ -403,11 +403,11 @@ function initExport(){
   ctx.fillStyle='white';ctx.fillRect(0,0,w,view.height)
   if(outline)outline.visible=false
   try{
-   renderer.setPixelRatio(1);renderer.setSize(w,h,false);render()
+   renderer.setDrawingBufferSize(w,h,1);render()
    ctx.drawImage(canvas,0,0,w,h)
   }finally{
    if(outline)outline.visible=true
-   renderer.setPixelRatio(density);renderer.setSize(old.x,old.y,false);render()
+   renderer.setDrawingBufferSize(old.x,old.y,density);render()
   }
   ctx.fillStyle='#0058a3';ctx.fillRect(0,h,w,view.height-h)
   ctx.fillStyle='#ffda00';ctx.fillRect(0,h,unit*.25,view.height-h)
@@ -415,15 +415,17 @@ function initExport(){
   ctx.font=unit*.64+'px sans-serif';ctx.fillText($('#export-mode').textContent+'   ·   '+$('#export-size').textContent,unit,h+unit*2.32,w-unit*2)
   return view
  }
- modal.onclose=()=>{
+ function releaseSnapshot(){
   current++;file=null;preview.removeAttribute('src')
   for(const a of [png,pdf])a.removeAttribute('href')
   links.forEach(url=>URL.revokeObjectURL(url));links=[]
  }
+ modal.onclose=()=>{if(!modal.open)releaseSnapshot()}
  $('#export-close').onclick=()=>modal.close()
  modal.onclick=e=>{if(e.target===modal&&e.target.getBoundingClientRect){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
  $('#save').onclick=async()=>{
   if(drag||modal.open)return
+  releaseSnapshot()
   const id=++current
   $('#export-mode').textContent=top?'평면도':'3D 배치도'
   $('#export-size').textContent=+(state.w*state.d/CM2_PER_PYEONG).toFixed(2)+'평 · '+(state.w*state.d/10000).toFixed(2)+'㎡ · 가구 '+state.list.length+'개 · 인물 '+(state.people?.length||0)+'명'
@@ -431,14 +433,15 @@ function initExport(){
   copy.hidden=send.hidden=true;send.disabled=copy.disabled=false
   modal.showModal()
   try{
-   const view=snapshot(),blob=await saveView(view,'png')
+   const view=snapshot()
+   const [blob,doc]=await Promise.all([saveView(view,'png'),saveView(view,'pdf').catch(()=>null)])
    if(!modal.open||id!==current)return
    preview.src=png.href=URL.createObjectURL(blob);links.push(png.href)
    file=new File([blob],png.download,{type:'image/png'})
    copy.hidden=!(navigator.clipboard?.write&&window.ClipboardItem)
    send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))
    message.textContent=send.hidden?'PNG를 저장해 SNS에 첨부하세요.':'공유할 앱을 선택해 주세요.'
-   const doc=await saveView(view,'pdf')
+   if(!doc)throw Error('PDF')
    if(!modal.open||id!==current)return
    pdf.href=URL.createObjectURL(doc);links.push(pdf.href)
   }catch{if(current===id)message.textContent=file?'PDF 생성에 실패했어요. PNG로 저장해 주세요.':'화면을 저장하지 못했어요. 닫고 다시 시도해 주세요.'}

@@ -1,12 +1,5 @@
-// Copy the WebGL frame synchronously before the browser clears its buffer.
-export async function saveView(view, type) {
-  const canvas = document.createElement('canvas')
-  canvas.width = view.width
-  canvas.height = view.height
-  const context = canvas.getContext('2d')
-  context.fillStyle = '#ffffff'
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  context.drawImage(view, 0, 0)
+// The editor supplies a composed, opaque snapshot. Encode it without extra copies.
+export async function saveView(canvas,type){
   const mime = type === 'pdf' ? 'image/jpeg' : 'image/png'
   const image = await new Promise(resolve => canvas.toBlob(resolve, mime, .96))
   if (!image || image.type !== mime) throw new Error('Image encoding failed')
