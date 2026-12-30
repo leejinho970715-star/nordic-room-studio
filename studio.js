@@ -796,7 +796,7 @@ function show(i){
  const [,title,copy,k]=looks[i],item=$('#look-item')
  $('#ideas').dataset.look=i
  $('#look-name').textContent=title
- $('#look-note').textContent=copy
+ $('#look-note').innerHTML=copy.split('. ').join('.<br>')
  $('#look-number').textContent='0'+(i+1)+' / 03'
  $('#shots').innerHTML='<img alt="'+title+' 가구 배치" src="'+shots[i]+'">'
  item.href=urls[k]
