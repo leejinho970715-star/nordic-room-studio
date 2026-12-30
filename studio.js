@@ -234,6 +234,20 @@ let target=null,held=null,blockClick=false,timer,acc=0,last=0,previous=0
 const limit=()=>Math.max(0,track.scrollWidth-track.clientWidth)
 const step=()=>track.children[1].offsetLeft-track.children[0].offsetLeft
 const centerMode=matchMedia('(hover: none), (pointer: coarse), (any-pointer: coarse) and (max-width: 1366px)')
+const counter=$('#catalog-count'),progress=$('#catalog-progress')
+const number=n=>String(n).padStart(2,'0')
+function updateMeter(){
+ const total=track.children.length
+ const span=track.children[1].getBoundingClientRect().left-track.children[0].getBoundingClientRect().left
+ if(span<=0)return
+ const left=Math.max(0,Math.min(track.scrollLeft,limit()))
+ const first=Math.min(total,1+Math.round(left/span))
+ const last=centerMode.matches?first:Math.min(total,Math.max(first,Math.round((left+track.clientWidth+span-track.children[0].offsetWidth)/span)))
+ const label=(first===last?number(first):number(first)+'–'+number(last))+' / '+number(total)
+ if(counter.textContent===label)return
+ counter.textContent=label
+ progress.style.transform='scaleX('+(last/total)+')'
+}
 let centeredCard=null
 function highlightCenter(){
  const index=Math.round(track.scrollLeft/step())
@@ -249,6 +263,7 @@ function configureCards(){
 }
 function sync(){
  highlightCenter()
+ updateMeter()
  prev.disabled=track.scrollLeft<1
  next.disabled=track.scrollLeft>=limit()-3
  clearTimeout(timer);timer=setTimeout(()=>target=null,180)
