@@ -208,3 +208,16 @@ aside h3{margin:16px 0 10px}aside button{font-size:13px;padding:0 4px}
 }
 #studio-actions button[disabled],#people-panel button[disabled]{cursor:default;opacity:.45}
 @media(max-width:375px){#people-panel button,#chosen+#studio-actions button{font-size:13px;padding:0 4px}}
+
+#floorPanel{margin:16px 0;font-size:13px;color:var(--ikea-ink)}
+#floorPanel div{display:flex;gap:5px;margin:8px 0}
+#floorPanel :is(select,button){min-width:0;min-height:42px;border-radius:22px;font:inherit;font-weight:650;padding:0 9px}
+#floorPanel select{flex:1;border:1px solid #ccc;background:white;color:black}
+#floorPanel button{background:var(--blue);color:white}
+#floorPanel #deleteLevel,#floorPanel #copyLevel{background:var(--ikea-neutral);color:black}
+#floorPanel #restoreLevel{background:var(--sun);color:black}
+#floorPanel button:disabled{opacity:.48;cursor:default}
+#floorPanel summary{cursor:pointer;padding:11px 4px;color:var(--blue);font-weight:700}
+#floorPanel #venue{width:100%}
+#floorPanel small{display:block;margin:8px 0;line-height:1.5}
+#floorPanel details button{flex:auto;padding:0 4px}

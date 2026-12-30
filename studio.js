@@ -608,7 +608,7 @@ $('#chosen').innerHTML=personAt(selected)?personLabel(personAt(selected))+' · �
 $('#placed').innerHTML=state.list.map(([k],n)=>'<div class="row"><button data-n="'+n+'">'+name(k)+'</button><a href="'+urls[k]+'" target="_blank" rel="noopener">제품 보기 ↗</a></div>').join('')
 }
 $('#pins').innerHTML=state.list.map(([k],n)=>'<button data-n="'+n+'" aria-label="'+name(k)+' 선택">+</button>').join('')
-if(editor){refreshOpenings();$('#width').value=+state.w.toFixed(1);$('#depth').value=+state.d.toFixed(1)
+if(editor){syncFloors();refreshOpenings();$('#width').value=+state.w.toFixed(1);$('#depth').value=+state.d.toFixed(1)
 $('#pyeong').value=+(state.w*state.d/CM2_PER_PYEONG).toFixed(2)
 $('#square').textContent=(state.w*state.d/10000).toFixed(2)+' ㎡'
 $('#area-error').textContent='';$('#area-empty').hidden=true;$('#shape').value=''
@@ -623,6 +623,97 @@ function commit(n=-1){
   future.length=0
  }
  pending=null;build();select(n)
+}
+function venueTemplates(){
+ const desk=(x,z)=>[[6,x,z,0],[1,x,z+78,0]]
+ const dining=(x,z)=>[[9,x,z,0],[8,x-40,z+68,0],[8,x+40,z+68,0],[8,x-40,z-68,0],[8,x+40,z-68,0]]
+ const books=(x,z)=>[[4,x-85,z,0],[4,x,z,0],[4,x+85,z,0]]
+ const sofa=(x,z)=>[[0,x,z,0],[2,x,z+100,0]]
+ const bed=x=>[[7,x,0,0],[14,x+77,-80,0]]
+ return [
+ ['거실',440,360,presets[0]],['홈 오피스',440,360,presets[1]],['라운지',440,360,presets[2]],
+ ['원룸',360,400,[...bed(-115),...desk(80,-160),[13,100,150,0]]],
+ ['아파트',620,440,[...sofa(-155,-145),...dining(150,30),[5,-160,180,0]]],
+ ['기숙사',520,450,[...bed(-195),...bed(110),...desk(-36,-185),[13,60,-180,0]]],
+ ['호텔 객실',500,470,[...bed(-180),...bed(-25),...desk(160,-160),[13,170,165,0]]],
+ ['사무실',540,420,[...desk(-145,-160),...desk(10,-160),...desk(165,-160),[5,170,160,0]]],
+ ['공유 오피스',620,540,[-180,0,180].flatMap(x=>[...desk(x,-210),...desk(x,40)])],
+ ['회의실',540,400,[...dining(-72,0),...dining(72,0),[12,215,-80,0]]],
+ ['카페',600,480,[...sofa(-150,-175),...dining(150,-80),...dining(-120,120),[5,180,180,0]]],
+ ['레스토랑',660,600,[-155,155].flatMap(x=>[...dining(x,-140),...dining(x,140)])],
+ ['도서관',630,510,[...books(-150,-220),...books(150,-220),...dining(0,40),[1,-220,90,1],[1,220,90,3]]],
+ ['서점',520,460,[...books(0,-200),[5,-190,0,1],[5,190,0,3],[6,0,170,2]]],
+ ['교실',620,540,[[6,0,-210,2],...[-180,0,180].flatMap(x=>[[6,x,-50,0],[8,x,5,0],[6,x,100,0],[8,x,155,0]])]],
+ ['스터디룸',460,360,[...desk(-100,-135),...desk(100,-135),...books(0,145)]],
+ ['유치원',540,400,[...[-130,130].flatMap(x=>[[2,x,0,0],[8,x,60,0],[8,x,-60,0]]),[5,0,-160,0]]],
+ ['병원 대기실',650,420,[[0,-150,-140,0],[0,150,-140,0],[6,180,130,2],[12,95,130,0],[1,-200,120,1]]],
+ ['상담실',420,360,[...sofa(0,-120),[1,0,95,2],[4,155,-140,0]]],
+ ['쇼룸',640,480,[...bed(-240),...sofa(0,-160),...desk(210,-155),...dining(140,125),[13,-170,190,0]]]
+ ]
+}
+function floorList(){
+ const {below=[],above=[],trash,...current}=state
+ return [...below,current,...above]
+}
+function syncFloors(){
+ const floors=floorList(),i=state.below?.length||0
+ $('#floorSelect').replaceChildren(...floors.map((f,j)=>new Option((j+1)+'층 · '+(f.kind||['거실','홈 오피스','라운지'][f.layout]||'내 방'),j,false,i===j)))
+ for(const id of ['addLevel','newVenue','copyLevel'])$('#'+id).disabled=floors.length>=8
+ $('#deleteLevel').disabled=floors.length===1
+ $('#restoreLevel').disabled=!state.trash?.length||floors.length>=8
+}
+if(editor){
+ const types=venueTemplates(),picker=$('#venue')
+ picker.replaceChildren(...types.map(([name],i)=>new Option(name,i)))
+ picker.onchange=()=>{
+  const [,w,d,list]=types[picker.value]
+  $('#venueInfo').textContent=w+' × '+d+' cm · '+(w*d/CM2_PER_PYEONG).toFixed(1)+'평 · 가구 '+list.length+'개'
+ }
+ picker.onchange()
+ const index=()=>state.below?.length||0
+ function openFloor(arr,i,trash=state.trash||[]){
+  state={...arr[i],below:arr.slice(0,i),above:arr.slice(i+1),trash}
+  zoom=1
+  commit()
+ }
+ function append(f){
+  const arr=floorList()
+  if(arr.length>=8)return
+  before()
+  arr.push(f)
+  openFloor(arr,arr.length-1)
+ }
+ $('#floorSelect').onchange=e=>openFloor(floorList(),+e.target.value)
+ $('#addLevel').onclick=()=>append({kind:'빈 공간',w:state.w,d:state.d,list:[],layout:0,openings:[]})
+ $('#copyLevel').onclick=()=>append(structuredClone(floorList()[index()]))
+ $('#deleteLevel').onclick=()=>{
+  const arr=floorList(),i=index()
+  if(arr.length<2)return
+  before()
+  const trash=[...(state.trash||[]),{i,f:arr.splice(i,1)[0]}].slice(-8)
+  openFloor(arr,Math.min(i,arr.length-1),trash)
+  notify((i+1)+'층을 삭제했어요. 복구 버튼으로 되돌릴 수 있어요.')
+ }
+ $('#restoreLevel').onclick=()=>{
+  const arr=floorList(),trash=[...(state.trash||[])]
+  if(!trash.length||arr.length>=8)return
+  before()
+  const {i,f}=trash.pop(),at=Math.min(i,arr.length)
+  arr.splice(at,0,f)
+  openFloor(arr,at,trash)
+ }
+ function template(){
+  const [kind,w,d,list]=types[picker.value]
+  return {kind,w,d,list:structuredClone(list),layout:+picker.value<3?+picker.value:0,openings:[]}
+ }
+ $('#newVenue').onclick=()=>append(template())
+ $('#applyVenue').onclick=()=>{
+  if(!confirm('현재 층의 크기와 가구, 문·창문, 인물 배치를 선택한 유형으로 바꿀까요?'))return
+  before()
+  const arr=floorList()
+  arr[index()]=template()
+  openFloor(arr,index())
+ }
 }
 function before(){pending=structuredClone(state)}
 function rect([k,x,z,r]){let a=catalog[k];return [x,z,a[2+r%2]/2,a[3-r%2]/2]}
@@ -818,7 +909,7 @@ new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){
  const params=new URLSearchParams(location.search)
  const validParam=(key,n)=>params.has(key)&&/^\d+$/.test(params.get(key))&&+params.get(key)<n
- if(validParam('layout',3)){before();state={w:440,d:360,layout:+params.get('layout'),list:structuredClone(presets[+params.get('layout')])};commit()}
+ if(validParam('layout',3)){before();state={below:state.below,above:state.above,trash:state.trash,w:440,d:360,layout:+params.get('layout'),list:structuredClone(presets[+params.get('layout')])};commit()}
  else if(validParam('add',catalog.length))add(+params.get('add'))
  else if(validParam('select',models.length))select(+params.get('select'))
  if(location.search)window.history.replaceState(null,'',location.pathname)
