@@ -274,7 +274,7 @@ show(0)
 })
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-import('./motion.js?v=9').then(({start})=>start({shots,thumb,catalog,show,calm}))
+import('./motion.js?v=11').then(({start})=>start({shots,thumb,catalog,show,calm}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){

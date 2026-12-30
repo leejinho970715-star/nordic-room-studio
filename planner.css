@@ -1,0 +1,50 @@
+.landing .opening{display:grid;grid-template-columns:42% 58%;align-items:center;background:#faf9f5;color:#141414;height:auto;min-height:calc(96svh - var(--bar));margin-bottom:0;padding:3vw 7vw 3vw 5vw}
+.plan-copy small,.pitch small{font:800 13px var(--english);letter-spacing:.12em;display:flex;gap:12px;color:#0058a3}
+.plan-copy small:before,.pitch small:before{content:"";width:28px;height:12px;background:#ffda00}
+.opening .plan-copy h1{position:static;transform:none;width:auto;height:auto;font:900 5.2vw/.94 var(--english);letter-spacing:-.067em;color:#0058a3;margin:27px 0}
+.plan-copy p{font-size:clamp(19px,1.8vw,32px);font-weight:650;line-height:1.45;margin:0 0 32px}
+.plan-copy a{display:inline-flex;align-items:center;border-radius:36px;min-height:52px;font-size:15px;font-weight:750;padding:0 20px;white-space:nowrap}
+.plan-start{background:#ffda00;color:#111}.plan-more{background:#171717;color:white;margin-left:6px}
+.plan-board{--board:#0058a3;position:relative;background-color:var(--board);background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:36px 36px;border-radius:28px;overflow:hidden;height:clamp(490px,46vw,78svh);transition:background-color .4s}
+.plan-board[data-room="1"]{--board:#245751}.plan-board[data-room="2"]{--board:#964229}
+.plan-board .echo{--step:.53vw;opacity:.36;height:8vw}
+.plan-board .echo div{background:var(--board);color:white;height:4.1vw}
+.plan-board .echo.above{top:.9vw}.plan-board .echo.below{bottom:.9vw}
+.plan-floor{position:absolute;inset:9% 0 13%;display:grid;place-items:center}
+#plan-image{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 15px #00194244)}
+.plan-floor span{position:absolute;bottom:0;right:5%;color:white;font:600 12px var(--english)}
+.plan-tabs{display:flex;position:absolute;bottom:4%;left:50%;translate:-50% 0;gap:3px;padding:4px;border-radius:44px;background:white}
+.plan-tabs button{padding:0 17px;background:white;color:#222;font-size:14px}
+.plan-tabs button[aria-pressed=true]{background:#ffda00}
+#showcase,.static #showcase{height:auto;background:white;color:#111}
+#showcase .gallery{display:grid;position:relative;height:auto;grid-template-columns:30% minmax(0,1fr);padding:7vw 7vw 7vw 5vw;gap:2vw;align-items:center}
+#showcase .pitch{position:static;text-align:left;width:100%}
+#showcase .pitch h2{font:800 3vw/1.16 'Pretendard Variable',sans-serif;letter-spacing:-.055em;margin:20px 0}
+#showcase .pitch p{color:#494949;margin:0;padding:0;font-size:16px;word-break:keep-all}
+#showcase #reel{position:static;display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;opacity:1;transform:none}
+#showcase #reel a{display:block;border-radius:16px;transform:none;background:#f4f5f7;padding:12px;transition:background .3s}
+#showcase #reel a:hover{background:#fff1ab}
+#reel a img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+#reel a b,#reel a span{display:block;font-size:14px;word-break:keep-all}
+#reel a b{font:900 16px var(--english);margin:12px 0 4px}
+@media(max-width:1000px){
+.landing .opening{padding:4vw;min-height:auto;grid-template-columns:44% 56%}
+.plan-copy a{font-size:13px;min-height:46px;padding:0 12px}
+#showcase .gallery{grid-template-columns:100%;padding:6vw 4vw}
+#showcase .pitch h2{font-size:30px;margin:12px 0}
+.plan-tabs button{padding:0 12px}
+}
+@media(max-width:760px){
+.landing .opening{grid-template-columns:100%;gap:22px;padding:30px 5vw}
+.opening .plan-copy h1{font-size:clamp(38px,10.7vw,66px);margin:15px 0}
+.plan-copy p{font-size:17px;margin-bottom:18px}
+.plan-copy p br{display:none}
+.plan-board{height:clamp(320px,90vw,470px);border-radius:20px}
+.plan-board .echo{--step:1vw;height:16vw}.plan-board .echo div{height:7vw}
+.plan-floor{inset:8% 0 21%}.plan-floor span{font-size:10px}
+.plan-tabs button{font-size:13px;min-height:40px}
+#showcase .gallery{padding:42px 5vw;gap:24px}
+#showcase #reel{grid-template-columns:repeat(2,minmax(0,1fr))}
+#showcase .pitch p{font-size:14px}
+#showcase #reel a img{aspect-ratio:1.5}
+}.plan-floor span{bottom:3%;right:3%;background:#002e53e6;color:white;padding:6px 10px;border-radius:20px;font-size:11px}.plan-board .echo.below{opacity:.18}@media(max-width:760px){.plan-floor span{bottom:-2%;font-size:10px}}

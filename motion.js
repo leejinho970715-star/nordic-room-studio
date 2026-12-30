@@ -3,11 +3,22 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const gs=window.gsap,st=window.ScrollTrigger,animate=gs&&st&&!calm
 const colors=['#e6f4ff','#ffda00','#c3e5fb','#fff2bc','#f5f5f5','#a4dcff','#ffe875','#e6f4ff','#ffe991','#dcefff']
 const products=thumb.map((src,i)=>({src,title:catalog[i][0],kind:catalog[i][1],url:'editor.html?add='+i}))
-const rooms=shots.map((src,i)=>({src,title:['Living room','Home office','Lounge'][i],kind:['함께 쉬는 거실','집중하는 홈 오피스','책이 있는 라운지'][i],url:'editor.html?layout='+i}))
-const list=[rooms[0],products[0],products[1],products[2],rooms[1],products[6],products[4],products[5],products[3],rooms[2]]
-const poster=(p,i,tag)=>{let el=document.createElement(tag);el.className='poster';el.style.setProperty('--base',colors[i]);let img=new Image();img.src=p.src;img.alt=p.kind;el.append(img);if(tag==='a'){el.href=p.url;el.target='_blank';el.rel='noopener';el.setAttribute('aria-label',p.kind+' 편집기에서 보기')}return el}
-list.forEach((p,i)=>$('#reel').append(poster(p,i,'a')))
-for(let i of [1,4,7,5,0,6,9,2,3])$('#mosaic').append(poster(list[i],i,'div'))
+
+const previews=['거실','홈 오피스','라운지']
+const tabs=all('.plan-tabs button')
+tabs.forEach((b,i)=>b.onclick=()=>{
+ tabs.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
+ const image=$('#plan-image');image.src=shots[i];image.alt=previews[i]+' 3D 배치'
+ $('.plan-start').href='editor.html?layout='+i
+ $('.plan-board').dataset.room=i
+ if(animate)gs.fromTo(image,{opacity:.25,y:14},{opacity:1,y:0,duration:.42,overwrite:true})
+})
+for(const i of [0,6,4,7]){
+ const p=products[i],a=document.createElement('a')
+ a.href=p.url;a.target='_blank';a.rel='noopener'
+ a.innerHTML='<img alt="" src="'+p.src+'"><div><b>'+p.title+'</b><span>'+p.kind+' ↗</span></div>'
+ $('#reel').append(a)
+}
 const pointer=$('#pointer')
 if(matchMedia('(pointer:fine)').matches&&!calm){
 window.addEventListener('pointermove',e=>{
@@ -35,31 +46,12 @@ if(window.Lenis){
 const lenis=new Lenis({lerp:.115,smoothWheel:true,anchors:true})
 lenis.on('scroll',st.update);gs.ticker.add(t=>lenis.raf(t*1000))
 }
-const intro=gs.timeline()
-intro.fromTo('.flash',{scaleY:0},{scaleY:.42,duration:.32,ease:'power2.out'})
-.to('.flash',{scaleY:0,duration:.35,ease:'power2.in'})
-.from('.echo',{y:i=>(i?-.32:.32)*$('.opening').offsetHeight,duration:.62,ease:'power3.inOut'},.23)
-.fromTo('.echo div',{scale:1},{scale:i=>1-(i%7)*.048,duration:.48,ease:'power2.out'},.66)
-.fromTo('.opening h1',{opacity:0,scaleX:.32},{opacity:1,scaleX:1,duration:.76,ease:'power3.inOut'},.52)
-gs.to('.echo div',{y:i=>(i<7?-1:1)*i%7*$('.echo').offsetHeight/11,scrollTrigger:{trigger:'.opening',start:'top '+$('header').offsetHeight,end:'25% top',scrub:true}})
-const slides=all('#reel a'),reel=$('#reel'),legend=$('.legend')
-let current=-1
-function choose(i){
-if(i===current)return
-const dir=i>current?1:-1;current=i
-slides.forEach((a,j)=>{a.style.opacity=j===i?1:.26;a.tabIndex=j===i?0:-1})
-$('#kind').textContent=list[i].kind;$('#title').textContent=list[i].title
-gs.fromTo(legend.children,{y:dir*28,opacity:0},{y:0,opacity:1,overwrite:true,duration:.32,stagger:.045})
-}
-const gallery=gs.timeline({scrollTrigger:{trigger:'#showcase',start:'top top',end:'bottom bottom',scrub:.5,invalidateOnRefresh:true}})
-gallery.to('#mosaic',{rotation:0,duration:.8,ease:'power2.inOut'})
-.to('.pitch',{autoAlpha:0,scale:.75,duration:.5},.52)
-.to('#mosaic',{scale:.75,opacity:0,duration:.55},.8)
-.fromTo(reel,{autoAlpha:0},{autoAlpha:1,duration:.35},1)
-.to(legend,{opacity:1,duration:.25},1.25)
-.to(reel,{y:()=>-(slides[1].offsetTop-slides[0].offsetTop)*(slides.length-1),duration:7,ease:'none',onUpdate:()=>{let step=slides[1].offsetTop-slides[0].offsetTop;choose(Math.min(9,Math.max(0,Math.round(-gs.getProperty(reel,'y')/step))))}},1.6)
-.to([reel,legend],{autoAlpha:0,duration:.5},9)
-choose(0)
+
+gs.from('.plan-copy>*',{opacity:0,y:22,stagger:.085,duration:.55})
+gs.from('.plan-floor',{y:38,opacity:0,scale:.89,duration:.85,ease:'power3.out'})
+gs.fromTo('.echo div',{scale:1,y:0},{scale:i=>1-i%7*.048,y:i=>(i<7?1:-1)*(i%7)*2,stagger:.025,duration:.65})
+gs.to('.plan-floor',{yPercent:-7,scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom top',scrub:true}})
+gs.from('#reel a',{y:36,opacity:0,stagger:.12,duration:.6,scrollTrigger:{trigger:'#showcase',start:'top 85%'}})
 const seq=gs.timeline({scrollTrigger:{trigger:'#words',start:'top top',end:'bottom bottom',scrub:.55}})
 all('.word').forEach((el,i)=>{
  const halves=el.querySelectorAll('span'),caption=el.querySelector('p'),sign=i<2?1:-1,pos=i%2?'y':'x',gap=i%2?50:44
