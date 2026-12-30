@@ -5,7 +5,7 @@ body{--ink:var(--ikea-ink);--paper:var(--ikea-white);--soft:#f2f2f2}
 .family>a{border-radius:14px;padding:12px 18px}
 .studio-name,#close .studio-name,#close:hover .studio-name{font:600 clamp(16px,1.35vw,22px)/1.15 'Pretendard Variable',Arial,sans-serif;letter-spacing:-.025em;color:#000;background:none;min-height:0;padding:0;margin:0;white-space:nowrap}
 #close .go-home,#navigation a,.intro .under,.tools button:nth-child(n+3),#themes button,#filters button,#undo,#placed a,#chosen a,.family summary,.card a{background:var(--soft);color:var(--ink)}
-.landing #apply,.landing .intro .under,.tools button,.card button,#prev,#next,#themes button.on,.rail a.begin,.landing .mobile-edit,#chosen #rotate,#placed button,#filters button[aria-pressed=true],#close:hover .go-home{background:var(--ink);color:white}
+.landing #apply,.landing .intro .under,.tools button,.card button,#prev,#next,#themes button.on,.rail a.begin,.landing .mobile-edit,#chosen #rotate,#placed button,#filters button[aria-pressed=true]{background:var(--ink);color:white}
 .tools button:nth-child(n+3),.rail a:nth-child(2),#chosen a,.family summary{background:white;color:var(--ikea-ink)}
 .tools button:nth-child(n+3){border:1px solid #ddd}
 #prev:hover,#next:hover,.card button:hover,.tools button:hover,#filters button:hover,#placed button:hover,#undo:hover,#chosen #rotate:hover,.landing #apply:hover,.landing .intro .under:hover{background:#333;color:var(--ikea-white)}
