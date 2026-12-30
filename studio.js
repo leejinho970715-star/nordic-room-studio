@@ -30,6 +30,7 @@ legs(pine,67,3);for(let y of [10,46,66])B(pine,0,y,0,40,2,40)
 B(pine,0,54,0,36,14,38);B(0x96643b,0,60,19,9,2,1)
 }}
 const presets=[[[0,36,-116,0],[2,40,2,0],[4,-159,-159,0],[1,-153,62,1],[5,176,-53,3]],[[6,-48,-141,0],[10,37,-140,0],[4,117,-157,0],[1,-48,-52,0],[12,-145,-130,0],[5,-184,56,1],[9,88,95,0],[8,100,23,0]],[[0,-165,20,1],[3,-170,-114,0],[4,160,-159,0],[5,65,-153,0],[2,-44,24,1]]]
+const CM2_PER_PYEONG=4000000/121
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const canvas=renderer.domElement;$('#world').append(canvas);const editor=document.body.classList.contains('editing')
@@ -163,7 +164,9 @@ function frame(){
 let {width:w,height:h}=size(),radius=Math.hypot(state.w,state.d),ratio=w/h,editing=document.body.classList.contains('editing')
 let half=Math.max((top?radius*.5:(radius*.32+124)),radius*.56/ratio)/zoom
 Object.assign(camera,{left:-half*ratio,right:half*ratio,top:half,bottom:-half})
-camera.position.set(Math.sin(angle)*(top?.1:930),top?1420:670,Math.cos(angle)*(top?.1:930));camera.lookAt(0,top?0:119,0);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+const distance=Math.max(1,radius/1200)
+camera.far=3000*distance
+camera.position.set(Math.sin(angle)*(top?.1:930*distance),top?1420*distance:119+551*distance,Math.cos(angle)*(top?.1:930*distance));camera.lookAt(0,top?0:119,0);camera.updateProjectionMatrix();camera.updateMatrixWorld()
 
 // Back wall, side wall, window and framed prints hide when viewed from behind.
 room.children[25].visible=Math.cos(angle)>-.04||top
@@ -200,7 +203,11 @@ $('#chosen').innerHTML=item?link(item[0])+'<br>'+dims(item[0])+'<br><button id="
 $('#placed').innerHTML=state.list.map(([k],n)=>'<div class="row"><button data-n="'+n+'">'+name(k)+'</button><a href="'+urls[k]+'" target="_blank" rel="noopener">제품 보기 ↗</a></div>').join('')
 }
 $('#pins').innerHTML=state.list.map(([k],n)=>'<button data-n="'+n+'" aria-label="'+name(k)+' 선택">+</button>').join('')
-if(editor){$('#width').value=state.w;$('#depth').value=state.d;$('#undo').disabled=!history.length}
+if(editor){$('#width').value=+state.w.toFixed(1);$('#depth').value=+state.d.toFixed(1)
+$('#pyeong').value=+(state.w*state.d/CM2_PER_PYEONG).toFixed(2)
+$('#square').textContent=(state.w*state.d/10000).toFixed(2)+' ㎡'
+$('#area-error').textContent='';$('#area-empty').hidden=true;$('#shape').value=''
+$('#undo').disabled=!history.length}
 try{localStorage.nordicRoom=JSON.stringify(state)}catch{}
 frame()}
 let outline
@@ -222,7 +229,40 @@ if(b.id==='remove'){before();state.list.splice(selected,1);commit()}})
 if(editor){
 $('#clear').onclick=()=>{before();state.list=[];commit()}
 $('#undo').onclick=()=>{if(history.length){state=history.pop();commit()}}
-for(let [id,key] of [['width','w'],['depth','d']])$('#'+id).onchange=e=>{before();state[key]=T.MathUtils.clamp(Math.round(+e.target.value),250,750);for(let item of state.list){const [x,z,a,b]=rect(item);item[1]=T.MathUtils.clamp(x,a-state.w/2,state.w/2-a);item[2]=T.MathUtils.clamp(z,b-state.d/2,state.d/2-b)}check(-1)}
+const error=$('#area-error'),empty=$('#area-empty')
+function setRoomSize(w,d,clear=false){
+ empty.hidden=true
+ if(![w,d].every(n=>Number.isFinite(n)&&n>=140&&n<=2500)){
+  error.textContent='각 변은 140~2,500cm 범위로 설정하세요. 비율을 바꿔 보세요.';return
+ }
+ const old=state
+ state={...old,w,d,list:clear?[]:structuredClone(old.list)}
+ for(const item of state.list){
+  const [x,z,a,b]=rect(item)
+  item[1]=T.MathUtils.clamp(x,a-w/2,w/2-a)
+  item[2]=T.MathUtils.clamp(z,b-d/2,d/2-b)
+ }
+ if(!valid(state.list)){
+  state=old
+  error.textContent='가구가 겹치거나 벽을 벗어나 기존 방을 유지했어요. 면적을 늘리거나 빈 방으로 시작하세요.'
+  empty.hidden=false;empty.onclick=()=>setRoomSize(w,d,true)
+  return
+ }
+ history.push(structuredClone(old));if(history.length>40)history.shift()
+ zoom=1;commit()
+}
+$('#floor-size').oninput=()=>{empty.hidden=true;error.textContent=''}
+$('#floor-size').onsubmit=e=>{
+ e.preventDefault()
+ const p=$('#pyeong').valueAsNumber
+ if(!(p>=1&&p<=100)){error.textContent='1~100평 사이의 숫자를 입력하세요.';return}
+ const ratio=Number($('#shape').value)||state.w/state.d
+ const area=p*CM2_PER_PYEONG
+ setRoomSize(Math.sqrt(area*ratio),Math.sqrt(area/ratio))
+}
+for(const id of ['width','depth'])$('#'+id).onchange=()=>{
+ setRoomSize($('#width').valueAsNumber,$('#depth').valueAsNumber)
+}
 $('#save').onclick=()=>{select(-1);let a=document.createElement('a');a.href=canvas.toDataURL();a.download='ikea-korea-studio.png';a.click()}
 }
 $('#turn').onclick=()=>{angle+=Math.PI/2;frame()}
