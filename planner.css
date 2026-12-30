@@ -202,10 +202,10 @@
 }
 
 @media(min-width:1051px) and (min-aspect-ratio:6/5){
- .opening .room-title{top:1.3%}
+ .opening .room-title{top:6%}
  .opening .room-title h1{font-size:min(11vw,11.8svh)}
  .opening .room-title p{margin-top:3px;font-size:clamp(16px,2.25svh,28px)}
- .opening .plan-floor{inset:calc(15.5svh + 14px) 0 calc(3% + 57px)}
+ .opening .plan-floor{inset:calc(19svh + 24px) 0 calc(6% + 72px)}
 }
 @media(max-width:1050px),(max-aspect-ratio:6/5){
  .opening .plan-floor{inset:calc(10% + min(11.7vw,11svh) + 42px) 0 calc(5% + 107px)}
