@@ -101,14 +101,14 @@ aside h3{margin:16px 0 10px}aside button{font-size:13px;padding:0 4px}
 #floor-size #area-empty{margin-top:8px;background:var(--ikea-yellow);color:var(--ikea-ink)}
 .editing .dimensions label{min-width:0;white-space:nowrap}
 .editing aside input::-webkit-inner-spin-button{appearance:none}
-#openings{margin:12px 0;border:1px solid #ddd;border-radius:16px;padding:0 12px;color:var(--ikea-ink);background:white;font-size:14px}
+#openings{margin:12px 0;border:1px solid #ddd;border-radius:16px;padding:12px;color:var(--ikea-ink);background:white;font-size:14px}
 #openings summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:750;list-style:none}
 #openings summary::-webkit-details-marker{display:none}
 #openings summary:after{content:"＋";margin-left:auto;font-size:18px}
 #openings[open] summary:after{content:"−"}
 #opening-count{font-size:12px;margin-left:10px;color:var(--ikea-blue)}
 #openings [hidden]{display:none!important}
-#openings .opening-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#openings .opening-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
 #openings label{display:block;min-width:0;font-size:13px;font-weight:650}
 #openings :is(input,select){width:100%;min-width:0;margin-top:4px;padding:6px;border-radius:10px;background:var(--ikea-neutral);color:inherit;font-size:16px;font-weight:600;border:0;height:42px}
 #openings select{font-size:14px;font-weight:600}
@@ -154,13 +154,13 @@ aside h3{margin:16px 0 10px}aside button{font-size:13px;padding:0 4px}
 #people-panel button,#export-room .pair a{background:var(--ikea-blue);color:white}
 #studio-actions #save,#export-room #send-room{background:var(--ikea-yellow);color:var(--ikea-ink)}
 #studio-actions button:disabled,#export-room button:disabled,#export-room a:not([href]){opacity:.48;pointer-events:none}
-#people-panel{margin:14px 0;border:1px solid #ddd;border-radius:16px;padding:0 12px}
+#people-panel{margin:14px 0;border:1px solid #ddd;border-radius:16px;padding:12px}
 #people-panel summary{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:750;cursor:pointer;min-height:48px;list-style:none}
 #people-panel summary::-webkit-details-marker{display:none}
 #people-panel summary:after{content:"＋";margin-left:auto}
 #people-panel[open] summary:after{content:"−"}
 #people-count{font-size:12px;color:var(--ikea-blue)}
-#people-panel :is(.pair,label,p){margin:0 0 12px}
+#people-panel :is(.pair,label,p){margin:12px 0 0}
 #people-panel label{display:block;font-size:13px;font-weight:600;min-width:0}
 #people-panel .pair label{margin:0}
 #people-panel :is(input,select){box-sizing:border-box;display:block;border-radius:10px;width:100%;min-width:0;font-size:16px;min-height:44px;margin-top:5px;background:var(--ikea-neutral);padding:6px 8px;color:var(--ikea-ink);border:0}
