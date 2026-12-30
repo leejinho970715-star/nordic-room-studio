@@ -313,7 +313,7 @@ show(0)
 })
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-import('./motion.js?v=13').then(({start})=>start({shots,thumb,catalog,show,calm,createPreview}))
+import('./motion.js?v=14').then(({start})=>start({shots,thumb,catalog,show,calm,createPreview}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){

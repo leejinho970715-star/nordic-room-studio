@@ -10,7 +10,15 @@ let active=-1,slide=-1,draw,phase=.5,entry={v:0},lenis,roomTrigger,shelfTrigger
 function updateScene(){draw?.(active,phase,entry.v)}
 function selectRoom(i){
  if(active===i)return
+ const direction=i<active?-1:1
  active=i
+ const title=$('.room-title h1'),caption=$('.room-title p')
+ title.textContent=['LIVING ROOM','HOME OFFICE','LOUNGE'][i]
+ caption.textContent=['함께 쉬는 거실, 소파부터 놓아보세요.','집중이 잘되는 책상 자리를 찾아보세요.','책장을 곁에 두고 나만의 독서 공간을 꾸며보세요.'][i]
+ if(animate){
+  gs.fromTo(title,{yPercent:direction*72,opacity:0,scale:.88},{yPercent:0,opacity:1,scale:1,duration:.68,ease:'power3.out',overwrite:true})
+  gs.fromTo(caption,{opacity:0,y:14},{opacity:1,y:0,duration:.5,delay:.1,overwrite:true})
+ }
  tabs.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
  const image=$('#plan-image');image.src=shots[i];image.alt=previews[i]+' 3D 배치'
  $('.plan-start').href='editor.html?layout='+i
@@ -110,7 +118,7 @@ roomTrigger=st.create({trigger:'.plan-run',start:offset,end:'bottom bottom',onUp
  if(!gs.isTweening(entry))updateScene()
 }})
 shelfTrigger=st.create({trigger:'#showcase',start:offset,end:'bottom bottom',onUpdate:s=>displaySlide(Math.min(3,Math.floor(s.progress*4)))})
-gs.from('.plan-copy>*',{opacity:0,y:26,stagger:.095,duration:.6})
+gs.from('#scene-count,.room-links',{opacity:0,y:26,stagger:.095,duration:.6})
 gs.to('.plan-board',{scale:.95,scrollTrigger:{trigger:'.plan-run',start:'bottom 100%',end:'bottom 25%',scrub:true}})
 const seq=gs.timeline({scrollTrigger:{trigger:'#words',start:'top top',end:'bottom bottom',scrub:.55}})
 all('.word').forEach((el,i)=>{
