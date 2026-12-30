@@ -124,6 +124,7 @@ function createPreview(host){
  stage.add(new T.HemisphereLight(0xffffff,0xf6e7df,1.95),light.clone())
  const layouts=presets.map((list,layout)=>createRoom({list,layout,w:440,d:360}))
  let current=-1,sweep=.5,progress=0
+ let slope=.5
  function draw(){
   if(current<0)return
   const active=layouts[current],amount=(1-progress)
@@ -134,14 +135,16 @@ function createPreview(host){
    item.rotation.y=presets[current][n][3]*Math.PI/2+(1-t)*.42
   })
   const angle=.64+.66*(sweep-.5)-amount*.28
-  cam.position.set(1050*Math.sin(angle),696+Math.sin(Math.PI*sweep)*123,1050*Math.cos(angle))
+  cam.position.set(1050*Math.sin(angle),1050*slope,1050*Math.cos(angle))
   cam.lookAt(0,114,0)
   display.render(stage,cam)
  }
  function size(){
   const w=host.clientWidth,h=host.clientHeight
   if(!w||!h)return
-  const half=Math.max(302,325*h/w)
+  // Fit the full rotating room (including base) without stretching furniture.
+  slope=Math.max(.34,Math.min(.7,.7-(w/h-1.1)*.4))
+  const half=Math.max((138+300*slope)/Math.hypot(1,slope),301*h/w)
   Object.assign(cam,{left:-half*w/h,right:half*w/h,top:half,bottom:-half})
   cam.updateProjectionMatrix()
   display.setSize(w,h,false);draw()

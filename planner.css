@@ -23,7 +23,7 @@
 #showcase .pitch p{color:#494949;margin:0;padding:0;font-size:16px;word-break:keep-all}
 #showcase #reel{position:static;display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;opacity:1;transform:none}
 #showcase #reel a{display:block;border-radius:16px;transform:none;background:var(--ikea-neutral);padding:12px;transition:background .3s}
-#showcase #reel a:hover{background:var(--ikea-yellow)}
+
 #reel a img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
 #reel a b,#reel a span{display:block;font-size:14px;word-break:keep-all}
 #reel a b{font:900 16px var(--english);margin:12px 0 4px}
@@ -168,7 +168,7 @@
 .opening .room-title h1{color:var(--ikea-yellow);font-size:min(11.6vw,14svh);line-height:1;letter-spacing:-.045em;margin:0;text-align:center}
 .opening .room-title p{font-size:clamp(16px,2.45svh,28px);margin:6px auto 0;line-height:1.35;color:white}
 .opening .plan-board .echo{display:none}
-.opening .plan-floor{inset:22% 0 12%;max-width:95svh;margin:auto}
+.opening .plan-floor{inset:22% 0 12%;max-width:125svh;margin:auto}
 .opening .plan-floor span{right:0;bottom:7%}
 .opening .plan-tabs,.room-links{position:absolute;bottom:3%;display:flex;align-items:center;left:50%;translate:-50% 0}
 .opening .plan-tabs{margin-left:-161px;min-height:52px;justify-content:center;width:286px}
@@ -200,3 +200,22 @@
  .room-links{bottom:2%;margin-left:122px}
  .opening .room-links a{min-height:42px;padding:0 10px;font-size:12px}
 }
+
+@media(min-width:1051px) and (min-aspect-ratio:6/5){
+ .opening .room-title{top:1.3%}
+ .opening .room-title h1{font-size:min(11vw,11.8svh)}
+ .opening .room-title p{margin-top:3px;font-size:clamp(16px,2.25svh,28px)}
+ .opening .plan-floor{inset:calc(15.5svh + 14px) 0 calc(3% + 57px)}
+}
+@media(max-width:1050px),(max-aspect-ratio:6/5){
+ .opening .plan-floor{inset:calc(10% + min(11.7vw,11svh) + 42px) 0 calc(5% + 107px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .opening .plan-floor{inset:calc(12svh + 26px) 0 50px}
+ .opening .room-title h1{font-size:12svh}
+}
+#showcase #reel a:is(:hover,:focus-visible){background:black;color:white}
+#showcase #reel a:is(:hover,:focus-visible) :is(b,span){color:white}
+#showcase #reel a:is(:hover,:focus-visible) strong{background:var(--ikea-yellow);color:black}
+#showcase #reel a:is(:hover,:focus-visible):before{color:#888}
+#showcase #reel a:is(:hover,:focus-visible) img{filter:drop-shadow(0 0 1px white) drop-shadow(0 0 16px #ffffff30)}
