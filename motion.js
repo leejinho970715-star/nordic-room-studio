@@ -1,7 +1,7 @@
 export function start({shots,thumb,catalog,show,calm,createPreview}){
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const gs=window.gsap,st=window.ScrollTrigger,animate=gs&&st&&!calm
-const colors=['#e6f4ff','#ffda00','#c3e5fb','#fff2bc','#f5f5f5','#a4dcff','#ffe875','#e6f4ff','#ffe991','#dcefff']
+
 const products=thumb.map((src,i)=>({src,title:catalog[i][0],kind:catalog[i][1],url:'editor.html?add='+i}))
 
 const previews=['거실','홈 오피스','라운지']

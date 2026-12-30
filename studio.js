@@ -280,7 +280,7 @@ let start=point(e),hit=ray.intersectObjects(models,true)[0],n=hit?.object.userDa
 canvas.setPointerCapture(e.pointerId);drag={n,id:e.pointerId,start,x:e.clientX,a:angle,prev:state.list[n]?.slice()};if(n>=0){select(n);before()}}
 canvas.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;let {n,prev,start}=drag
 if(n<0){angle=drag.a+(e.clientX-drag.x)*.009;frame();return}
-let d=point(e).sub(start),item=state.list[n],m=models[n];item[1]=Math.round(prev[1]+d.x);item[2]=Math.round(prev[2]+d.z);m.position.set(item[1],1,item[2]);outline.update();outline.material.color.setHex(valid(state.list)?0x0058a3:0xd52818);frame()}
+let d=point(e).sub(start),item=state.list[n],m=models[n];item[1]=Math.round(prev[1]+d.x);item[2]=Math.round(prev[2]+d.z);m.position.set(item[1],1,item[2]);outline.update();outline.material.color.setHex(valid(state.list)?0x0058a3:0xffda00);frame()}
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(!drag||drag.id!==e.pointerId)return
 let {n,prev}=drag;drag=null;if(n<0)return
 if(state.list[n].join()===prev.join()){history.pop();if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(-1)}}
@@ -313,7 +313,7 @@ show(0)
 })
 $('#apply').onclick=()=>openEditor('layout='+view)
 
-import('./motion.js?v=12').then(({start})=>start({shots,thumb,catalog,show,calm,createPreview}))
+import('./motion.js?v=13').then(({start})=>start({shots,thumb,catalog,show,calm,createPreview}))
 }
 new ResizeObserver(resize).observe(stage);resize();sync()
 if(editor){

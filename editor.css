@@ -1,41 +1,41 @@
-.editing{--blue:#0058a3;--sun:#ffda00;--ice:#e6f4ff;--bar:72px;color:#111}
-.editing header{height:var(--bar);padding:0 3%;justify-content:space-between;border-bottom:1px solid #dbe5ee;gap:6px}
+.editing{--blue:var(--ikea-blue);--sun:var(--ikea-yellow);--ice:var(--ikea-neutral);--bar:72px;color:var(--ikea-ink)}
+.editing header{height:var(--bar);padding:0 3%;justify-content:space-between;border-bottom:1px solid var(--ikea-neutral);gap:6px}
 #close{color:var(--blue);background:white;padding:0}
 #close img{width:38px;height:38px}
 #close b{font:900 23px Arial;letter-spacing:-1.2px}
 #close span,.editing .shop{border-radius:30px;padding:0 18px;display:flex;align-items:center;min-height:44px;font-size:14px;background:var(--ice);color:var(--blue)}
 #close span{margin-left:12px}
-.editing .shop,#save{background:var(--sun);color:#111}
-.editing .shop:hover,#save:hover{background:#f3ca00}
-.editing #hero{top:var(--bar);grid-template-columns:minmax(0,1fr) clamp(390px,32vw,480px);grid-template-rows:100%;background:radial-gradient(ellipse at center,#fff,#e1f2ff)}
+.editing .shop,#save{background:var(--sun);color:var(--ikea-ink)}
+.editing .shop:hover,#save:hover{background:var(--ikea-yellow)}
+.editing #hero{top:var(--bar);grid-template-columns:minmax(0,1fr) clamp(390px,32vw,480px);grid-template-rows:100%;background:radial-gradient(ellipse at center,var(--ikea-white),var(--ikea-neutral))}
 .editing #world{bottom:76px}
-.editing #caption{display:block;left:0;right:0;text-align:center;top:18px;bottom:auto;pointer-events:none;color:#31516c;font-weight:600}
-.editing .tools{bottom:20px;right:50%;transform:translateX(50%);padding:5px;gap:5px;white-space:nowrap;box-shadow:0 5px 22px #003d701a}
+.editing #caption{display:block;left:0;right:0;text-align:center;top:18px;bottom:auto;pointer-events:none;color:var(--ikea-ink);font-weight:600}
+.editing .tools{bottom:20px;right:50%;transform:translateX(50%);padding:5px;gap:5px;white-space:nowrap;box-shadow:0 5px 22px #0058a31a}
 .tools button,#chosen #rotate,#placed button{background:var(--blue);color:white}
 .tools button:nth-child(n+3){background:var(--ice);color:var(--blue);font-size:20px;min-width:44px}
 #status{background:var(--blue);top:10px}
-.editing aside{padding:24px 22px 36px;box-shadow:-6px 0 24px #00478609;scrollbar-width:thin;scrollbar-color:#abcce7 transparent}
+.editing aside{padding:24px 22px 36px;box-shadow:-6px 0 24px #0058a309;scrollbar-width:thin;scrollbar-color:var(--ikea-neutral) transparent}
 aside h1{margin:0;font-size:28px;letter-spacing:-.05em;color:var(--blue)}
 aside h1:before{content:"";display:inline-block;width:10px;height:.8em;background:var(--sun);border-radius:4px;margin-right:10px}
 .dimensions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-.dimensions label{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f5f7f9;padding:7px 10px;border-radius:12px;font-weight:650;color:#405568}
-.editing input{width:68px;min-height:40px;padding:4px;text-align:center;border:1px solid #cad9e5;border-radius:8px;font-size:16px;font-weight:750;color:#111}
-#chosen{border-radius:16px;background:var(--ice);color:#004786;font-weight:600;padding:14px;margin-bottom:12px;font-size:14px}
+.dimensions label{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--ikea-neutral);padding:7px 10px;border-radius:12px;font-weight:650;color:var(--ikea-ink)}
+.editing input{width:68px;min-height:40px;padding:4px;text-align:center;border:1px solid var(--ikea-neutral);border-radius:8px;font-size:16px;font-weight:750;color:var(--ikea-ink)}
+#chosen{border-radius:16px;background:var(--ice);color:var(--ikea-blue);font-weight:600;padding:14px;margin-bottom:12px;font-size:14px}
 #chosen a{margin-bottom:5px}
 #chosen #remove,#clear{background:#f5f5f5;color:#333}
-#chosen #remove:hover,#clear:hover{background:#ffe9e7;color:#982019}
+#chosen #remove:hover,#clear:hover{background:var(--ikea-neutral);color:var(--ikea-blue)}
 #undo{background:var(--ice);color:var(--blue)}
 #chosen+.row{display:grid;grid-template-columns:1fr .78fr 1.25fr;gap:6px}
 aside button{padding:0 6px;white-space:nowrap}
 aside h3{display:flex;align-items:center;justify-content:space-between;font-size:19px;letter-spacing:-.04em}
-aside small{font-size:13px;color:#506378}
+aside small{font-size:13px;color:var(--ikea-ink)}
 #picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible;padding:0}
-#picker button{min-width:0;border-radius:14px;background:#f2f7fb;color:var(--blue);padding:6px 2px 10px}
+#picker button{min-width:0;border-radius:14px;background:var(--ikea-neutral);color:var(--blue);padding:6px 2px 10px}
 #picker img{background:none;aspect-ratio:1.5;margin-bottom:4px}
-#placed .row{padding:9px 0;border-color:#e5edf3}
+#placed .row{padding:9px 0;border-color:var(--ikea-neutral)}
 #placed button{white-space:normal}
-#picker button:hover,#placed button:hover,.tools button:hover,#chosen #rotate:hover,#undo:hover,#close:hover span{background:#004786;color:white}
-:focus-visible{outline:3px solid #007cca;outline-offset:2px}
+#picker button:hover,#placed button:hover,.tools button:hover,#chosen #rotate:hover,#undo:hover,#close:hover span{background:var(--ikea-blue);color:white}
+:focus-visible{outline:3px solid var(--ikea-blue);outline-offset:2px}
 @media(max-width:760px){
 .editing{--bar:58px}
 .editing #hero{grid-template-columns:100%;grid-template-rows:47% 53%}
@@ -53,10 +53,10 @@ aside h3{margin:16px 0 10px}aside button{font-size:13px;padding:0 4px}
 #picker button{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:370px){#picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:510px) and (orientation:landscape){#picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.brand{white-space:nowrap}.brand i{display:inline-block;width:auto;height:auto;margin:0 0 0 .1em;background:#0058a3;color:#ffda00;font:inherit;padding:.09em .21em;border-radius:.24em;vertical-align:baseline}
+.brand{white-space:nowrap}.brand i{display:inline-block;width:auto;height:auto;margin:0 0 0 .1em;background:var(--ikea-blue);color:var(--ikea-yellow);font:inherit;padding:.09em .21em;border-radius:.24em;vertical-align:baseline}
 
 #filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-#filters button{padding:0 12px;min-height:38px;font-size:13px;background:#eef4fa;color:#004786}
+#filters button{padding:0 12px;min-height:38px;font-size:13px;background:var(--ikea-neutral);color:var(--ikea-blue)}
 #filters [aria-pressed=true]{background:var(--blue);color:white;box-shadow:inset 0 -3px var(--sun)}
 #picker button{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:3px;justify-content:flex-start;min-width:0}
 #picker button[hidden]{display:none}

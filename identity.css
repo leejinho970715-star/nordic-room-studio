@@ -1,19 +1,19 @@
 /* Shared wordmark and neutral controls */
-body{--ink:#111;--paper:#fff;--soft:#f2f2f2}
+body{--ink:var(--ikea-ink);--paper:var(--ikea-white);--soft:#f2f2f2}
 .landing .logo,#close,.family>a{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;color:black;background:white}
 .landing .logo img,#close img,.family>a img{width:clamp(60px,6vw,88px);height:auto;flex:none}
 .family>a{border-radius:14px;padding:12px 18px}
 .studio-name,#close .studio-name,#close:hover .studio-name{font:600 clamp(16px,1.35vw,22px)/1.15 'Pretendard Variable',Arial,sans-serif;letter-spacing:-.025em;color:#000;background:none;min-height:0;padding:0;margin:0;white-space:nowrap}
 #close .go-home,#navigation a,.intro .under,.tools button:nth-child(n+3),#themes button,#filters button,#undo,#placed a,#chosen a,.family summary,.card a{background:var(--soft);color:var(--ink)}
 .landing #apply,.landing .intro .under,.tools button,.card button,#prev,#next,#themes button.on,.rail a.begin,.landing .mobile-edit,#chosen #rotate,#placed button,#filters button[aria-pressed=true],#close:hover .go-home{background:var(--ink);color:white}
-.tools button:nth-child(n+3),.rail a:nth-child(2),#chosen a,.family summary{background:white;color:#111}
+.tools button:nth-child(n+3),.rail a:nth-child(2),#chosen a,.family summary{background:white;color:var(--ikea-ink)}
 .tools button:nth-child(n+3){border:1px solid #ddd}
-#prev:hover,#next:hover,.card button:hover,.tools button:hover,#filters button:hover,#placed button:hover,#undo:hover,#chosen #rotate:hover,.landing #apply:hover,.landing .intro .under:hover{background:#333;color:#fff}
-#themes button:hover,#navigation a:hover,#placed a:hover,#chosen a:hover,.family summary:hover{color:#111;background:#ffda00}
-#picker button{background:#f5f5f5;color:#111}
-#picker button:hover{background:#e6f4ff;color:#004786;box-shadow:inset 0 0 0 2px #0058a3}
-#chosen{background:#f5f5f5;color:#111}
-#chosen #remove{background:#fff}
+#prev:hover,#next:hover,.card button:hover,.tools button:hover,#filters button:hover,#placed button:hover,#undo:hover,#chosen #rotate:hover,.landing #apply:hover,.landing .intro .under:hover{background:#333;color:var(--ikea-white)}
+#themes button:hover,#navigation a:hover,#placed a:hover,#chosen a:hover,.family summary:hover{color:var(--ikea-ink);background:var(--ikea-yellow)}
+#picker button{background:#f5f5f5;color:var(--ikea-ink)}
+#picker button:hover{background:var(--ikea-neutral);color:var(--ikea-blue);box-shadow:inset 0 0 0 2px var(--ikea-blue)}
+#chosen{background:#f5f5f5;color:var(--ikea-ink)}
+#chosen #remove{background:var(--ikea-white)}
 #filters button[aria-pressed=true]{box-shadow:none}
 #faq p,footer p{word-break:keep-all;line-height:1.65}
 @media(max-width:1100px){
@@ -23,7 +23,7 @@ body{--ink:#111;--paper:#fff;--soft:#f2f2f2}
 @media(max-width:900px){
 #navigation a{background:none;color:white}
 #navigation a:nth-child(even){color:var(--hot)}
-#navigation a:hover{color:#111}
+#navigation a:hover{color:var(--ikea-ink)}
 }
 @media(max-width:600px){
 .landing .logo,#close{gap:5px}
