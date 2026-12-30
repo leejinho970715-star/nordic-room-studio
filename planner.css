@@ -13,8 +13,8 @@
 .plan-floor{position:absolute;inset:9% 0 13%;display:grid;place-items:center}
 #plan-image{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 15px #0058a344)}
 .plan-floor span{position:absolute;bottom:0;right:5%;color:white;font:600 12px var(--english)}
-.plan-tabs{display:flex;position:absolute;bottom:4%;left:50%;translate:-50% 0;gap:3px;padding:4px;border-radius:44px;background:white}
-.plan-tabs button{padding:0 17px;background:white;color:#222;font-size:14px}
+.plan-tabs{display:flex;position:absolute;bottom:7%;left:50%;translate:-50% 0;width:min(760px,calc(100% - 40px));gap:3px;padding:4px;border-radius:44px;background:white}
+.plan-tabs button{flex:1;padding:0 17px;background:white;color:#222;font-size:14px}
 .plan-tabs button[aria-pressed=true]{background:var(--ikea-yellow)}
 #showcase,.static #showcase{height:auto;background:white;color:var(--ikea-ink)}
 #showcase .gallery{display:grid;position:relative;height:auto;grid-template-columns:30% minmax(0,1fr);padding:7vw 7vw 7vw 5vw;gap:2vw;align-items:center}
@@ -49,9 +49,9 @@
 #showcase #reel a img{aspect-ratio:1.5}
 }.plan-floor span{bottom:3%;right:3%;background:#0058a3e6;color:white;padding:6px 10px;border-radius:20px;font-size:11px}.plan-board .echo.below{opacity:.18}@media(max-width:760px){.plan-floor span{bottom:-2%;font-size:10px}}
 
-.landing .opening{height:calc(100svh - var(--bar));min-height:0;position:sticky;top:var(--bar);padding-block:2vw}
+.landing .opening{height:calc(100svh - var(--bar));min-height:0;position:sticky;top:var(--bar);padding-block:clamp(56px,8svh,104px)}
 .plan-run{position:relative;height:310svh}
-.plan-board{height:min(78svh,52vw);min-height:0}
+.plan-board{height:min(62svh,44vw);min-height:0}
 .plan-floor canvas{position:absolute;width:100%;height:100%;pointer-events:none}
 .plan-floor.has-scene #plan-image{opacity:0}
 .plan-board,#reel{touch-action:pan-y;user-select:none;cursor:grab}
@@ -164,16 +164,16 @@
 .opening .plan-board{position:absolute;inset:0;height:100%;width:100%;border-radius:0}
 .opening .plan-copy{position:absolute;inset:0;z-index:2;pointer-events:none;text-align:center;color:white}
 .opening #scene-count{position:absolute;top:4%;left:3%;color:white;font-size:12px}
-.room-title{position:absolute;top:3%;width:100%;overflow:hidden}
+.room-title{position:absolute;top:8%;width:100%;overflow:hidden}
 .opening .room-title h1{color:var(--ikea-yellow);font-size:min(11.6vw,14svh);line-height:1;letter-spacing:-.045em;margin:0;text-align:center}
 .opening .room-title p{font-size:clamp(16px,2.45svh,28px);margin:6px auto 0;line-height:1.35;color:white}
 .opening .plan-board .echo{display:none}
-.opening .plan-floor{inset:22% 0 12%;max-width:125svh;margin:auto}
+.opening .plan-floor{inset:27% 0 17%;max-width:125svh;margin:auto}
 .opening .plan-floor span{right:0;bottom:7%}
-.opening .plan-tabs,.room-links{position:absolute;bottom:3%;display:flex;align-items:center;left:50%;translate:-50% 0}
-.opening .plan-tabs{margin-left:-161px;min-height:52px;justify-content:center;width:286px}
+.opening .plan-tabs,.room-links{position:absolute;bottom:6%;display:flex;align-items:center;left:50%;translate:-50% 0}
+.opening .plan-tabs{margin-left:0;translate:-50% 0;min-height:52px;justify-content:center;width:min(720px,calc(100% - 48px))}
 .opening .plan-tabs button{min-height:44px;padding:0 14px}
-.room-links{margin-left:150px;pointer-events:auto;gap:8px}
+.room-links{left:auto;right:3%;margin-left:0;translate:none;pointer-events:auto;gap:8px}
 .opening .room-links a{min-height:52px;margin:0;font-size:14px;padding:0 18px}
 .opening .room-links a:hover{background:white;color:black}
 @media(max-width:1050px),(max-aspect-ratio:6/5){
@@ -182,7 +182,7 @@
  .opening .room-title h1{font-size:min(11.7vw,11svh)}
  .opening .room-title p{font-size:clamp(13px,3.6vw,21px);margin-top:10px}
  .opening .plan-tabs,.room-links{margin-left:0}
- .opening .plan-tabs{bottom:calc(5% + 56px);min-height:48px;width:264px}
+ .opening .plan-tabs{bottom:calc(5% + 56px);min-height:48px;width:min(520px,calc(100% - 32px))}
  .opening .plan-tabs button{min-height:40px}
  .opening .room-links a{min-height:44px;font-size:13px;padding:0 16px}
  .room-links{bottom:5%}
