@@ -453,7 +453,7 @@ function initExport(){
   try{
    if(button===send)await navigator.share({files:[file]})
    else await navigator.clipboard.write([new ClipboardItem({'image/png':file})])
-   if(id===current)message.textContent=button===send?'이미지를 공유 창으로 전달했어요.':'이미지를 복사했어요. 원하는 앱에 붙여 넣으세요.'
+   window.labMetrics?.event(button===send?'share':'room_copy',{method:button===send?'native':'clipboard',content_type:'room'});if(id===current)message.textContent=button===send?'이미지를 공유 창으로 전달했어요.':'이미지를 복사했어요. 원하는 앱에 붙여 넣으세요.'
   }catch(e){if(id===current)message.textContent=e.name==='AbortError'?'공유를 취소했어요.':'PNG를 저장한 뒤 SNS에 직접 첨부해 주세요.'}
   finally{if(id===current)send.disabled=copy.disabled=false}
  }
@@ -720,9 +720,9 @@ function rect([k,x,z,r]){let a=catalog[k];return [x,z,a[2+r%2]/2,a[3-r%2]/2]}
 function valid(list){
  for(const p of state.people||[])attach(p,list)
  return (state.people||[]).every(p=>fitsPerson(p,list))&&list.every((it,i)=>{let [x,z,a,b]=rect(it);return Math.abs(x)+a<=state.w/2&&Math.abs(z)+b<=state.d/2&&list.slice(0,i).every(other=>{let [u,v,c,d]=rect(other);return Math.abs(x-u)>=a+c||Math.abs(z-v)>=b+d})})}
-function openEditor(query){window.open('editor.html?'+query,'_blank','noopener')}
+function openEditor(query){window.labMetrics?.event('editor_click');window.open('editor.html?'+query,'_blank','noopener')}
 function add(k){if(!editor)return openEditor('add='+k);let best,score=Infinity;for(let x=-state.w/2+catalog[k][2]/2;x<=state.w/2-catalog[k][2]/2;x+=10)for(let z=-state.d/2+catalog[k][3]/2;z<=state.d/2-catalog[k][3]/2;z+=10){let a=[k,x,z,0];if(x*x+z*z<score&&valid([...state.list,a])){score=x*x+z*z;best=a}}
-if(!best)return notify('배치할 공간이 부족해요');before();state.list.push(best);commit(state.list.length-1)}
+if(!best)return notify('배치할 공간이 부족해요');before();state.list.push(best);commit(state.list.length-1);window.labMetrics?.event('furniture_place',{method:'add'})}
 function check(n){if(!valid(state.list)){state=pending;pending=null;notify('가구가 겹치거나 벽을 벗어났어요')}commit(n)}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return
 
@@ -873,7 +873,7 @@ if(n<0){angle=drag.a+(e.clientX-drag.x)*.009;frame();return}
 let d=point(e).sub(start),item=state.list[n]||personAt(n),m=models[n];if(personAt(n)&&item[6]>=0)return;item[1]=Math.round(prev[1]+d.x);item[2]=Math.round(prev[2]+d.z);m.position.set(item[1],1,item[2]);for(const [i,p] of (state.people||[]).entries()){if(p[6]===n){attach(p,state.list);models[state.list.length+i].position.set(p[1],1,p[2])}}outline.update();outline.material.color.setHex(valid(state.list)?0x0058a3:0xffda00);frame()}
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(!drag||drag.id!==e.pointerId)return
 let {n,prev}=drag;drag=null;if(n<0)return
-if((state.list[n]||personAt(n)).join()===prev.join()){pending=null;if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{check(personAt(n)?n:-1)}}
+if((state.list[n]||personAt(n)).join()===prev.join()){pending=null;if(editor)select(n);else{select(-1);if(e.type==='pointerup')openEditor('select='+n)}}else{const moved=editor&&!personAt(n)&&valid(state.list);check(personAt(n)?n:-1);if(moved)window.labMetrics?.event('furniture_place',{method:'move'})}}
 if(!editor){
 const looks=[
  ['거실','함께 쉬는 거실','큰 소파부터 놓아보세요. 테이블과 소파 사이에 앉고 일어날 자리를 남겨두세요.',0],
