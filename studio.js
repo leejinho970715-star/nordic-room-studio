@@ -509,7 +509,39 @@ if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-65&&v-b<70-z}))plan
 if(!state.list.some(it=>{let [u,v,a,b]=rect(it);return u+a>x-48&&v+b>z-63})){let lx=x-27,lz=z-42;cyl(room,ink,lx,2,lz,17,4);cyl(room,ink,lx,74,lz,1.6,144);cyl(room,0xffd363,lx,150,lz,16,28,24)}
 }
 const models=state.list.map(([k,a,b,r],i)=>{let m=model(k);room.add(m);m.position.set(a,1,b);m.rotation.y=r*Math.PI/2;m.traverse(o=>o.userData.index=i);return m});roomPeople(state,room,models);return {room,models}}
-function build(){scene.remove(room);({room,models}=createRoom(state));scene.add(room)}
+function doorIntersections(s){
+ const overlaps=[]
+ for(const o of fixtures(s)){
+  if(o.type!=='door'||o.out)continue
+  const i=o.wall,sign=o.right?-1:1,r=o.width-8
+  const hinge=o.offset-wallLength(s,i)/2+(o.right?o.width-4:4)
+  s.list.forEach((it,n)=>{
+   const [x,z,a,b]=rect(it),u=i%2?b:a,v=i%2?a:b
+   const along=([x,z,-x,-z][i]-hinge)*sign,away=[z,-x,-z,x][i]+wallLength(s,i+1)/2
+   const start=Math.max(0,along-u),end=Math.min(r,along+u)
+   for(let t=start;t<end;t+=2){
+    const front=Math.max(0,away-v),back=Math.min(away+v,Math.sqrt(r*r-t*t))
+    if(back<=front)continue
+    const w=Math.min(2,end-t),l=hinge+sign*(t+w/2),d=(front+back)/2-wallLength(s,i+1)/2
+    overlaps.push([n,[l,-d,-l,d][i],[d,l,-d,-l][i],i%2?back-front:w,i%2?w:back-front])
+   }
+  })
+ }
+ return overlaps
+}
+function build(){scene.remove(room);({room,models}=createRoom(state));scene.add(room)
+ if(editor){
+  const hits=doorIntersections(state)
+  for(const [,x,z,w,d] of hits)box(room,0xff4422,x,260,z,w,1,d)
+  let notice=document.getElementById('door-conflict')
+  if(!notice){
+   notice=document.createElement('p');notice.id='door-conflict';notice.setAttribute('role','status')
+   $('#chosen').before(notice)
+  }
+  notice.hidden=!hits.length
+  notice.textContent=hits.length?'문 열림 범위와 겹침 · '+[...new Set(hits.map(([n])=>name(state.list[n][0])))].join(', '):''
+ }
+}
 function createPreview(host){
  const display=new T.WebGLRenderer({alpha:true,antialias:true})
  display.setPixelRatio(Math.min(window.devicePixelRatio,1.6))
