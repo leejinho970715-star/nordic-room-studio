@@ -39,3 +39,14 @@ body{--ink:var(--ikea-ink);--paper:var(--ikea-white);--soft:#f2f2f2}
 .editing header{padding-inline:6px}
 }
 
+@media(max-width:480px){
+ .editing header{gap:6px;padding-inline:8px;justify-content:space-between}
+ .editing header #close{min-width:0;padding-inline:0;gap:5px}
+ .editing header #close .studio-name{font-size:clamp(10px,3vw,13px);letter-spacing:0}
+ .editing header .shop{padding-inline:3px;font-size:12px;white-space:nowrap;flex:none}
+}
+@media(max-width:359px){
+ .editing header #close img{width:34px}
+ .editing header #close .go-home{display:none}
+}
+.editing header #close .studio-name{display:block}
